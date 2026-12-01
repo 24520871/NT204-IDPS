@@ -1,0 +1,63 @@
+# ==============================================================================
+# Baseline Export SPLs (run manually in Splunk Search over benign-only window)
+# ==============================================================================
+# Huong dan:
+#   1. Chay traffic lanh tinh (run_lan_benign.sh, run_ext_benign.sh, run_dmz_update_benign.sh)
+#      trong khoang thoi gian chi co traffic sach (khong chay attack), ghi lai earliest/latest.
+#   2. Tren Splunk Web (http://192.168.56.10:8000) -> App "IDPS Lab", chon khung thoi gian
+#      benign-only roi chay lan luot 2 truy van duoi day de xuat CSV vao lookups/.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# QUERY 1: Xuat nguong p95 / p99 theo tung src_ip -> baseline_hosts.csv
+#   - DNS: do dai subdomain (dns_sub_len) va Shannon entropy (dns_entropy)
+#   - Conn: bytes out (orig_bytes) va khoang cach giua cac ket noi (conn_interval)
+# ------------------------------------------------------------------------------
+`zeek_dns`
+| eval _dedup_key=coalesce(community_id, uid)."|".coalesce(trans_id,"")."|".coalesce(query,"")."|".coalesce(qtype_name,"")
+| dedup _dedup_key
+| rename id.orig_h as src_ip
+| where isnotnull(query) AND isnotnull(src_ip)
+| rex field=query "^(?<subdomain>.+)\.(?<root_domain>[^.]+\.[^.]+)$"
+| where isnotnull(subdomain) AND len(subdomain) > 0
+| eval sub_len=len(subdomain)
+| eval _qid=src_ip."|".query."|"._time
+| eval _ch=split(replace(subdomain, "(.)", "\1|"), "|")
+| mvexpand _ch
+| where _ch!=""
+| eventstats count as _cf by _qid, _ch
+| dedup _qid, _ch
+| eval _p=_cf/sub_len
+| eval _h=-1 * _p * (ln(_p)/ln(2))
+| stats sum(_h) as entropy, first(sub_len) as sub_len by src_ip, _qid
+| stats perc95(sub_len) as p95_dns_sub_len, perc99(sub_len) as p99_dns_sub_len, perc95(entropy) as p95_dns_entropy, perc99(entropy) as p99_dns_entropy, count as dns_samples by src_ip
+| append
+    [ search `zeek_conn`
+    | eval _dedup_key=coalesce(community_id, uid)
+    | dedup _dedup_key
+    | rename id.orig_h as src_ip
+    | where isnotnull(src_ip)
+    | sort 0 src_ip, _time
+    | streamstats current=f last(_time) as prev_ts by src_ip
+    | eval conn_interval=if(isnotnull(prev_ts), _time - prev_ts, null())
+    | eval bytes_out=coalesce(orig_bytes, 0)
+    | stats perc95(bytes_out) as p95_bytes_out, perc99(bytes_out) as p99_bytes_out, perc95(conn_interval) as p95_conn_interval, perc99(conn_interval) as p99_conn_interval, count as conn_samples by src_ip ]
+| stats max(p95_dns_sub_len) as p95_dns_sub_len, max(p99_dns_sub_len) as p99_dns_sub_len, max(p95_dns_entropy) as p95_dns_entropy, max(p99_dns_entropy) as p99_dns_entropy, max(p95_bytes_out) as p95_bytes_out, max(p99_bytes_out) as p99_bytes_out, max(p95_conn_interval) as p95_conn_interval, max(p99_conn_interval) as p99_conn_interval, max(dns_samples) as dns_samples, max(conn_samples) as conn_samples by src_ip
+| eval p95_dns_sub_len=round(coalesce(p95_dns_sub_len, 45), 2), p99_dns_sub_len=round(coalesce(p99_dns_sub_len, 60), 2), p95_dns_entropy=round(coalesce(p95_dns_entropy, 3.6), 3), p99_dns_entropy=round(coalesce(p99_dns_entropy, 4.0), 3), p95_bytes_out=round(coalesce(p95_bytes_out, 50000), 0), p99_bytes_out=round(coalesce(p99_bytes_out, 200000), 0), p95_conn_interval=round(coalesce(p95_conn_interval, 60), 2), p99_conn_interval=round(coalesce(p99_conn_interval, 120), 2)
+| table src_ip, p95_dns_sub_len, p99_dns_sub_len, p95_dns_entropy, p99_dns_entropy, p95_bytes_out, p99_bytes_out, p95_conn_interval, p99_conn_interval, dns_samples, conn_samples
+| outputlookup baseline_hosts.csv
+
+# ------------------------------------------------------------------------------
+# QUERY 2: Xuat danh sach cap ket noi noi bo hop le -> baseline_pairs.csv
+#   - Chi gom luong noi bo DMZ/LAN (10.0.1.0/24, 10.0.2.0/24) thanh cong
+# ------------------------------------------------------------------------------
+`zeek_conn`
+| eval _dedup_key=coalesce(community_id, uid)
+| dedup _dedup_key
+| rename id.orig_h as src_ip, id.resp_h as dest_ip, id.resp_p as dest_port
+| where (cidrmatch("10.0.1.0/24", src_ip) OR cidrmatch("10.0.2.0/24", src_ip)) AND (cidrmatch("10.0.1.0/24", dest_ip) OR cidrmatch("10.0.2.0/24", dest_ip))
+| where conn_state IN ("SF", "S1", "RSTO", "RSTR")
+| stats count as flow_count, min(_time) as first_seen, max(_time) as last_seen by src_ip, dest_ip, dest_port, proto
+| eval allowed="true"
+| table src_ip, dest_ip, dest_port, proto, allowed, flow_count, first_seen, last_seen
+| outputlookup baseline_pairs.csv

@@ -1,0 +1,25 @@
+# name: Basic - SSH Brute Force
+# uc: basic
+# technique: anomaly
+# severity: low
+# risk_score: 20
+# cron: */1 * * * *
+# earliest: -5m
+# latest: now
+
+(index=zeek_ext OR index=zeek_dmz OR index=zeek_lan) (`zeek_ssh` OR (`zeek_conn` id.resp_p=22))
+| eval _dedup_key=coalesce(community_id, uid)
+| dedup _dedup_key
+| rename id.orig_h as src_ip, id.resp_h as dest_ip
+| where isnotnull(src_ip) AND isnotnull(dest_ip)
+| join type=left src_ip
+    [ search index=fw_audit action IN ("block_src", "isolate_host") result="ok" earliest=-30m
+    | eval src_ip=coalesce(src_ip, params), is_blocked=1
+    | stats max(is_blocked) as is_blocked by src_ip ]
+| where isnull(is_blocked)
+| where auth_success="false" OR auth_success="F" OR conn_state IN ("S0", "REJ", "RSTO", "RSTOS0") OR auth_attempts >= 3
+| eval attempt_weight=coalesce(auth_attempts, 1)
+| stats count as sessions, sum(attempt_weight) as total_attempts, values(conn_state) as states, min(_time) as first_seen, max(_time) as last_seen by src_ip, dest_ip
+| where total_attempts >= 8 OR sessions >= 8
+| eval evidence="SSH brute force detected: sessions=" . sessions . ", attempts=" . total_attempts . ", states=" . mvjoin(states, ",")
+| table src_ip, dest_ip, first_seen, last_seen, evidence
