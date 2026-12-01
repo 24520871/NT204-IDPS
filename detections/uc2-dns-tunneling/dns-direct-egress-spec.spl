@@ -1,0 +1,18 @@
+# name: UC2 - Direct External DNS Specification Violation
+# uc: uc2
+# technique: specification
+# severity: medium
+# risk_score: 40
+# cron: */5 * * * *
+# earliest: -15m
+# latest: now
+
+(index=zeek_lan OR index=zeek_dmz OR index=zeek_ext) `zeek_conn`
+| eval _dedup_key=coalesce(community_id, uid)
+| dedup _dedup_key
+| rename id.orig_h as src_ip, id.resp_h as dest_ip, id.resp_p as dest_port
+| where dest_port=53 AND (cidrmatch("10.0.2.0/24", src_ip) OR cidrmatch("10.0.1.0/24", src_ip))
+| where src_ip!="10.0.2.10" AND dest_ip!="10.0.2.10"
+| stats count as dns_flows, values(proto) as protos, values(conn_state) as states, min(_time) as first_seen, max(_time) as last_seen by src_ip, dest_ip
+| eval evidence="Direct DNS bypassing internal resolver (10.0.2.10): flows=" . dns_flows . ", protos=" . mvjoin(protos, ",") . ", states=" . mvjoin(states, ",")
+| table src_ip, dest_ip, first_seen, last_seen, evidence

@@ -1,0 +1,10 @@
+#fields	indicator	indicator_type	meta.source	meta.desc	meta.do_notice
+10.0.0.12	Intel::ADDR	nt204_lab_ioc	VM1 simulated C2 server IP alias	T
+10.0.0.13	Intel::ADDR	nt204_lab_ioc	VM1 simulated data exfiltration IP alias	T
+c2.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated C2 server domain	T
+beacon.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated C2 beaconing domain	T
+exfil.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated data exfiltration domain	T
+tun.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	DNS tunneling root domain (UC2)	T
+dnscat.lab.test	Intel::DOMAIN	nt204_lab_ioc	dnscat2/iodine DNS tunneling domain (UC2)	T
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f	Intel::FILE_HASH	nt204_lab_ioc	EICAR standard anti-malware test file SHA256	T
+6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b	Intel::FILE_HASH	nt204_lab_ioc	Sample staged payload marker SHA256 for lab testing	T

@@ -1,0 +1,23 @@
+# Benign domains list for NT204 IDPS Lab (DNS generator + FP1 control)
+# Format: <qtype> <domain>
+# Standard benign domains
+A www.example.com
+A api.example.com
+A portal.lab.test
+A repo.update.lab.test
+A docs.internal.lab.test
+A mail.corp.lab.test
+A time.sync.lab.test
+AAAA www.example.com
+MX corp.lab.test
+TXT corp.lab.test
+# FP1 Control (UC2): Legitimate long CDN / cloud / SPF / DKIM / telemetry DNS queries
+# Long subdomain labels with normal structure and low randomness/rate
+A d1a2-edge-cache-ap-southeast-1.cdn-provider.lab.test
+A prod-web-frontend-cluster-01-node-03.cloud-hosting.lab.test
+A telemetry-metrics-ingest-v2-stable.update-service.lab.test
+A assets-static-images-distribution-04.cdn-provider.lab.test
+A backup-storage-replication-gateway-lan.cloud-hosting.lab.test
+TXT _dmarc.corp-mail-gateway-service.lab.test
+TXT s1._domainkey.corp-mail-gateway-service.lab.test
+TXT google-site-verification-token-prod.corp.lab.test

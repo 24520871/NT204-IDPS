@@ -1,0 +1,20 @@
+# name: UC1 - DMZ Matrix 3.2 Violation
+# uc: uc1
+# technique: specification
+# severity: high
+# risk_score: 60
+# cron: */5 * * * *
+# earliest: -15m
+# latest: now
+
+(index=zeek_dmz OR index=zeek_lan) `zeek_conn`
+| eval _dedup_key=coalesce(community_id, uid)
+| dedup _dedup_key
+| rename id.orig_h as src_ip, id.resp_h as dest_ip, id.resp_p as dest_port
+| where isnotnull(src_ip) AND isnotnull(dest_ip) AND isnotnull(dest_port)
+| where NOT dest_ip IN ("10.0.1.1", "10.0.2.1", "255.255.255.255") AND dest_port!=123
+| eval violation_type=case(cidrmatch("10.0.1.0/24", src_ip) AND cidrmatch("10.0.2.0/24", dest_ip) AND NOT (src_ip="10.0.1.10" AND dest_ip="10.0.2.10" AND dest_port=3306 AND proto="tcp"), "DMZ_TO_LAN_SPEC_VIOLATION", cidrmatch("10.0.1.0/24", src_ip) AND cidrmatch("10.0.0.0/24", dest_ip) AND NOT (src_ip="10.0.1.10" AND dest_ip="10.0.0.11" AND (dest_port=80 OR dest_port=443) AND proto="tcp"), "DMZ_TO_EXT_SPEC_VIOLATION", cidrmatch("10.0.2.0/24", src_ip) AND cidrmatch("10.0.1.0/24", dest_ip), "LAN_TO_DMZ_SPEC_VIOLATION", true(), null())
+| where isnotnull(violation_type)
+| stats count as flow_count, values(violation_type) as violations, values(eval(dest_port."/".proto)) as dest_services, values(conn_state) as states, min(_time) as first_seen, max(_time) as last_seen by src_ip, dest_ip
+| eval evidence="Matrix 3.2 violation (" . mvjoin(violations, ",") . "): services=" . mvjoin(mvindex(dest_services, 0, 9), ",") . ", flows=" . flow_count . ", states=" . mvjoin(states, ",")
+| table src_ip, dest_ip, first_seen, last_seen, evidence

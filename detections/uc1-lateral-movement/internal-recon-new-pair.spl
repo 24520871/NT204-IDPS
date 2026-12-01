@@ -1,0 +1,23 @@
+# name: UC1 - Internal Recon and New Baseline Pair
+# uc: uc1
+# technique: anomaly
+# severity: medium
+# risk_score: 40
+# cron: */5 * * * *
+# earliest: -15m
+# latest: now
+
+(index=zeek_dmz OR index=zeek_lan) `zeek_conn`
+| eval _dedup_key=coalesce(community_id, uid)
+| dedup _dedup_key
+| rename id.orig_h as src_ip, id.resp_h as dest_ip, id.resp_p as dest_port
+| where isnotnull(src_ip) AND isnotnull(dest_ip) AND isnotnull(dest_port)
+| where (cidrmatch("10.0.1.0/24", src_ip) OR cidrmatch("10.0.2.0/24", src_ip)) AND (cidrmatch("10.0.1.0/24", dest_ip) OR cidrmatch("10.0.2.0/24", dest_ip))
+| where NOT src_ip IN ("10.0.1.1", "10.0.2.1") AND NOT dest_ip IN ("10.0.1.1", "10.0.2.1", "255.255.255.255") AND proto IN ("tcp", "udp") AND dest_port!=123
+| lookup baseline_pairs.csv src_ip dest_ip dest_port proto OUTPUT allowed
+| eval is_new_pair=if(allowed="true", 0, 1)
+| eval is_fail=if(conn_state IN ("S0", "REJ", "RSTO", "RSTOS0", "RSTRH", "SH", "SHR"), 1, 0)
+| stats count as total_conns, dc(dest_port) as unique_ports, sum(is_fail) as failed_conns, sum(is_new_pair) as new_pair_conns, values(eval(if(is_new_pair=1, dest_port."/".proto, null()))) as new_services, values(conn_state) as states, min(_time) as first_seen, max(_time) as last_seen by src_ip, dest_ip
+| where failed_conns >= 5 OR (unique_ports >= 5 AND failed_conns >= 3) OR new_pair_conns >= 1
+| eval evidence="Internal recon/new pair: total=" . total_conns . ", unique_ports=" . unique_ports . ", failed(REJ/S0)=" . failed_conns . ", new_pair_conns=" . new_pair_conns . ", new_services=" . coalesce(mvjoin(mvindex(new_services, 0, 9), ","), "none")
+| table src_ip, dest_ip, first_seen, last_seen, evidence
