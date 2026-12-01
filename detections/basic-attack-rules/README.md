@@ -17,6 +17,11 @@ Các rule cơ bản (ngưỡng thống kê ngắn hạn, cron `*/1 * * * *`, c�
 - **SSH Brute Force:** Bắt phiên SSH thất bại từ `ssh.log` hoặc chuỗi kết nối TCP port 22 bị chặn/lỗi trong `conn.log` (`>= 8` lần).
 - **Loại trừ IP đã chặn:** Cả 3 rule đều đối chiếu `index=fw_audit` (`action IN ("block_src","isolate_host") result="ok"`) trong 30 phút gần nhất để tránh cảnh báo lặp sau khi Block Agent đã chặn.
 
+## Kịch bản kiểm thử lành tính & đáng ngờ
+
+- **Lành tính (FP control):** Chạy `traffic/run_ext_benign.sh` từ VM1 truy cập bình thường tới `10.0.1.10` (`GET /dvwa/login.php`, User-Agent trình duyệt, không quét nhiều cổng, không gửi chuỗi POST đăng nhập sai liên tiếp).
+- **Đáng ngờ (True Positive):** Chạy lần lượt `attacks/basic/run_port_scan.sh`, `attacks/basic/run_http_bruteforce.sh --with-sig` và `attacks/basic/run_ssh_bruteforce.sh` từ VM1.
+
 ## Checklist
 
 - [x] `port-scan.spl`

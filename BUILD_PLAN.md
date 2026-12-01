@@ -13,8 +13,8 @@ Nguồn: `Group7_Proposal_NT204_IDPS_v3.docx`. File này dùng để giám sát 
 | S0 | Repo & Integration Contract | Core | Cả nhóm | ✅ | 100 |
 | S1 | Lab infrastructure (6 VM, network, nftables) | Core | M1 | ⬜ | 0 |
 | S2 | Log ingestion & data quality | Core | M1 | ⬜ | 0 |
-| S3 | ~~Benign traffic & baseline~~ (gộp vào S4) | — | — | ➖ | — |
-| S4 | Detection engineering (Basic rules + UC1–UC4, kèm benign backtest) | Core | M1 (Basic) · M3 (UC1, UC2, `.sig`/`.intel`, benign) · M4 (UC3, UC4) | ⬜ | 0 |
+| S3 | ~~Benign traffic & baseline~~ (gộp vào S4) | — | M3 | 🟨 | 75 |
+| S4 | Detection engineering (Basic rules + UC1–UC4, kèm benign backtest) | Core | M1 (Basic) · M3 (UC1, UC2, `.sig`/`.intel`, benign) · M4 (UC3, UC4) | 🟨 | 75 |
 | S5 | Prevention & response (Block Agent, playbook) | Core | M2 | ⬜ | 0 |
 | S6 | UC5 multi-stage correlation & dashboard | Sau-S4 | M2 | ⬜ | 0 |
 | S7 | Testing & evaluation | Core | M4 (tổng hợp) · mỗi người chạy UC của mình | ⬜ | 0 |
@@ -115,32 +115,32 @@ Không còn là stage riêng. Rule bắt đầu từ rule công khai với ngư�
 **Mục tiêu:** Detection cho Basic rules và UC1–UC4, ghi vào index `detections`; kiểm chứng không báo nhầm trên traffic lành tính.
 **Phụ thuộc:** S2 (có thể soạn nháp sớm, nghiệm thu sau khi S2 xong).
 **Chung**
-- [ ] Mượn rule công khai (Splunk Security Content, Sigma, Zeek script/signature) làm điểm xuất phát; sửa sang macro `` `zeek_*` `` và schema `detections`; ghi nguồn trong README từng detection
-- [ ] Zeek signature (.sig): payload khai thác web DMZ, User-Agent công cụ scan
-- [ ] Zeek Intel: IOC lab (IP/domain C2, domain tunnel, hash)
-- [ ] Specification-based: ma trận 3.2, đặc tả DNS, đặc tả DMZ, đặc tả HTTP; `weird.log` chỉ bổ trợ
-- [ ] Anomaly-based: entropy/độ dài DNS, độ đều chu kỳ, volume, cặp host mới (ngưỡng ban đầu từ rule công khai, chỉnh sau backtest)
-- [ ] Alert: scheduled search (1 phút Basic, 5 phút UC), cửa sổ chồng lấn
-- [ ] Mỗi detection ghi đúng schema chung vào `detections`
-- [ ] Script traffic lành tính trong `traffic/`: web browsing tới INetSim, DNS hợp lệ (gồm tên dài hợp lệ), cron update có chu kỳ (FP control UC4), backup lớn (FP control UC3), truy cập web DMZ từ IP ngoài lành tính
+- [x] Mượn rule công khai (Splunk Security Content, Sigma, Zeek script/signature) làm điểm xuất phát; sửa sang macro `` `zeek_*` `` và schema `detections`; ghi nguồn trong README từng detection *(đã xong phần Basic, UC1, UC2; UC3–UC4 chờ M4)*
+- [x] Zeek signature (.sig): payload khai thác web DMZ, User-Agent công cụ scan
+- [x] Zeek Intel: IOC lab (IP/domain C2, domain tunnel, hash)
+- [x] Specification-based: ma trận 3.2, đặc tả DNS, đặc tả DMZ, đặc tả HTTP; `weird.log` chỉ bổ trợ *(đã xong phần UC1, UC2)*
+- [x] Anomaly-based: entropy/độ dài DNS, độ đều chu kỳ, volume, cặp host mới (ngưỡng ban đầu từ rule công khai, chỉnh sau backtest) *(đã xong Basic, UC1, UC2, và `traffic/baseline_export.spl` tính `p95`/`p99`)*
+- [x] Alert: scheduled search (1 phút Basic, 5 phút UC), cửa sổ chồng lấn
+- [x] Mỗi detection ghi đúng schema chung vào `detections`
+- [x] Script traffic lành tính trong `traffic/`: web browsing tới INetSim, DNS hợp lệ (gồm tên dài hợp lệ), cron update có chu kỳ (FP control UC4), backup lớn (FP control UC3), truy cập web DMZ từ IP ngoài lành tính
 - [ ] Thu một đoạn benign-only ngắn (vài giờ, trước khi chạy attack lần đầu), ghi khoảng thời gian
-- [ ] Backtest: chạy SPL từng rule trên đoạn benign đó (`earliest/latest` trỏ vào khoảng đã thu); 0 kết quả là đạt, ngược lại chỉnh ngưỡng; (tùy chọn) tính p95/p99 theo host từ đoạn này, lưu lookup trong app Splunk
-- [ ] Script tấn công cho từng UC trong `attacks/<uc>/`, ghi `ground_truth` (theo định dạng trong contract) ngay từ đầu; S5 và S7 dùng lại, không viết lại
+- [ ] Backtest: chạy SPL từng rule trên đoạn benign đó (`earliest/latest` trỏ vào khoảng đã thu); 0 kết quả là đạt, ngược lại chỉnh ngưỡng; (tùy chọn) tính p95/p99 theo host từ đoạn này, lưu lookup trong app Splunk *(đã có sẵn `traffic/baseline_export.spl` + seed CSV trong `splunk/apps/idps_lab/lookups/`, chờ chạy trên log VM thật)*
+- [ ] Script tấn công cho từng UC trong `attacks/<uc>/`, ghi `ground_truth` (theo định dạng trong contract) ngay từ đầu; S5 và S7 dùng lại, không viết lại *(đã xong Basic, UC1, UC2; chờ UC3, UC4)*
 
 Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtest là M3; mỗi người tự backtest rule của mình trên đoạn benign M3 thu.
 
 **Basic Attack Rules** (`detections/basic-attack-rules`) – M1
-- [ ] Port scan (conn.log: số cổng/host khác nhau, tỷ lệ fail)
-- [ ] Brute force (http.log mã trạng thái login hoặc ssh.log/conn.log)
-- [ ] Script tấn công scan + brute force (ghi `ground_truth`)
+- [x] Port scan (conn.log: số cổng/host khác nhau, tỷ lệ fail)
+- [x] Brute force (http.log mã trạng thái login hoặc ssh.log/conn.log)
+- [x] Script tấn công scan + brute force (ghi `ground_truth`)
 
 **UC1 – Lateral movement & internal recon** (spec + anomaly) – M3
-- [ ] DMZ→LAN sai cổng/đích; nhiều REJ/S0; cặp host mới
-- [ ] Script tấn công (ghi `ground_truth`); test đáng ngờ + lành tính, README use case
+- [x] DMZ→LAN sai cổng/đích; nhiều REJ/S0; cặp host mới
+- [x] Script tấn công (ghi `ground_truth`); test đáng ngờ + lành tính, README use case *(đã xong mã nguồn & kịch bản test, chờ nghiệm thu trên VM)*
 
 **UC2 – DNS tunneling** (anomaly + spec) – M3
-- [ ] Subdomain dài/entropy cao, unique subdomain/domain gốc, tỷ lệ TXT/NULL, vi phạm đặc tả DNS
-- [ ] Script dnscat2/iodine (ghi `ground_truth`); test + DNS dài hợp lệ (FP control)
+- [x] Subdomain dài/entropy cao, unique subdomain/domain gốc, tỷ lệ TXT/NULL, vi phạm đặc tả DNS
+- [x] Script dnscat2/iodine (ghi `ground_truth`); test + DNS dài hợp lệ (FP control) *(đã xong mã nguồn & kịch bản test, chờ nghiệm thu trên VM)*
 
 **UC3 – Data exfiltration** (anomaly + spec) – M4
 - [ ] Tỷ lệ bytes out/in, volume > p95/p99, đích mới, thời lượng phiên (HTTPS: chỉ ssl.log/conn.log, nêu giới hạn)
@@ -237,3 +237,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-11-27 | Kế hoạch | Chuyển sang làm tuần tự từng stage trọn vẹn, bỏ gán sẵn người, thêm quy ước bàn giao OVA |
 | 2026-11-27 | Kế hoạch | Gộp S3 vào S4 (rule công khai + benign ngắn để backtest, bỏ baseline 24–48h); cho phép soạn nháp stage sau, nghiệm thu sau |
 | 2026-11-27 | Kế hoạch | Phân công: M1 S1+S2+Basic; M2 S5+S6; M3 UC1, UC2, `.sig`/`.intel`, benign; M4 UC3, UC4 + tổng hợp S7. Script tấn công + `ground_truth` chuyển vào S4; S5 phụ thuộc S1, S2 |
+| 2026-12-02 | S3, S4 | Hoàn thiện mã nguồn/script bàn giao local: Zeek `.sig`/`.intel`, `traffic/` (kèm 3 FP control & SPL tính `p95`/`p99`), seed lookup CSV (`baseline_hosts.csv`, `baseline_pairs.csv`), `detections/` (Basic, UC1, UC2), `attacks/` (ghi `ground_truth`) và README; chờ chạy nghiệm thu thực tế trên lab VM |
