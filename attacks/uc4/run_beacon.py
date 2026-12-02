@@ -46,7 +46,7 @@ def send_beacon_once(dest_ip: str, port: int, payload_bytes: int, seq: int) -> N
 def main() -> None:
     parser = argparse.ArgumentParser(description="UC4 C2 Beaconing simulator with ground_truth logging")
     parser.add_argument("--dest-ip", default="10.0.0.12", help="C2 destination IP (default: 10.0.0.12)")
-    parser.add_argument("--port", type=int, default=8080, help="C2 destination port (default: 8080)")
+    parser.add_argument("--port", type=int, default=80, help="C2 destination port (default: 80; firewall only allows LAN->ext TCP 80/443)")
     parser.add_argument("--count", type=int, default=12, help="Number of beacon pulses (default: 12)")
     parser.add_argument("--interval", type=float, default=10.0, help="Base interval in seconds (default: 10.0)")
     parser.add_argument("--jitter", type=float, default=0.05, help="Jitter ratio e.g. 0.05 = +-5%% (default: 0.05)")
