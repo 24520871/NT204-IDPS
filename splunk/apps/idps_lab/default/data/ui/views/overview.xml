@@ -1,0 +1,131 @@
+<form version="1.1">
+  <label>IDPS Overview</label>
+  <description>Tong hop detection (index detections), chuoi UC5, ingest Zeek, hanh dong chan va hang cho duyet.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="t">
+      <label>Khoang thoi gian</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>UC5 - Chuoi tan cong</title>
+      <table>
+        <search>
+          <query>index=detections uc=uc5 | table _time src_ip dest_ip c2_ip n_stages total_risk evidence | sort - _time</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Canh bao theo detection</title>
+      <chart>
+        <search>
+          <query>index=detections | stats count by detection_name | sort - count</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Canh bao theo ky thuat</title>
+      <chart>
+        <search>
+          <query>index=detections | stats count by technique</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Xu huong canh bao theo use case</title>
+      <chart>
+        <search>
+          <query>index=detections | timechart span=15m count by uc</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Host nhieu canh bao nhat</title>
+      <table>
+        <search>
+          <query>index=detections | stats count as alerts, dc(detection_name) as detections, sum(risk_score) as total_risk, max(risk_score) as max_risk by src_ip | sort - total_risk | head 10</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>IP dich dang chu y</title>
+      <table>
+        <search>
+          <query>index=detections | where isnotnull(dest_ip) AND dest_ip!="" | stats count, dc(src_ip) as sources, values(uc) as uc by dest_ip | sort - count | head 10</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Domain dang chu y (UC2)</title>
+      <table>
+        <search>
+          <query>index=detections uc=uc2 | rex field=evidence "root=(?&lt;domain&gt;[^,]+)" | where isnotnull(domain) | stats count, dc(src_ip) as sources by domain | sort - count | head 10</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Ingest Zeek (events / 5 phut)</title>
+      <chart>
+        <search>
+          <query>| tstats count where (index=zeek_ext OR index=zeek_dmz OR index=zeek_lan OR index=zeek_all) by _time span=5m, index | timechart span=5m sum(count) as events by index</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Hanh dong chan (Block Agent)</title>
+      <table>
+        <search>
+          <query>index=fw_audit sourcetype="idps:blockagent:audit" | stats count by action, result | sort - count</query>
+          <earliest>$t.earliest$</earliest>
+          <latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Cho duyet</title>
+      <table>
+        <search>
+          <query>| inputlookup pending_actions | where status="pending" | eval created=strftime(created,"%F %T") | table request_id created uc severity action params_key detection_name | sort created</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

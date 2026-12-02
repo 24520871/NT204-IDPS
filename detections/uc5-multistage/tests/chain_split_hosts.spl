@@ -1,0 +1,28 @@
+# Test UC5 (chay tren Splunk: dan nguyen file nay vao Search). 3 giai doan nhung roi vao 3 host khac nhau (moi host 1 giai doan): ky vong 0 dong
+# Phan tu dong '| lookup uc5_stage_map' tro di PHAI giong het uc5_multistage_chain.spl (tests/test_uc5_sync.py kiem tra).
+| makeresults format=csv data="detection_name,uc,src_ip,dest_ip,first_seen,last_seen,risk_score,evidence
+UC1 - DMZ Matrix 3.2 Violation,uc1,10.0.1.10,10.0.2.10,1000,1010,60,Matrix 3.2 violation (DMZ_TO_LAN_SPEC_VIOLATION)
+UC4 - C2 Beaconing Behavior,uc4,10.0.2.21,10.0.0.12,1100,1110,50,c2_beacon
+UC3 - Data Exfiltration,uc3,10.0.2.22,10.0.0.11,1200,1210,60,exfil_anomaly"
+| lookup uc5_stage_map detection_name OUTPUT stage
+| where isnotnull(stage)
+| eval stage = if(like(evidence, "%DMZ_TO_EXT_SPEC_VIOLATION%"), "egress", stage)
+| eval entity = if(stage="exploit", dest_ip, src_ip),
+       first_seen = tonumber(first_seen),
+       last_seen = tonumber(last_seen),
+       risk_score = tonumber(risk_score),
+       atk = if(stage="exploit", src_ip, null()),
+       c2 = if(stage="c2" AND like(detection_name, "UC4%"), dest_ip, null())
+| where isnotnull(entity) AND entity!=""
+| stats max(risk_score) as stage_risk, min(first_seen) as first_seen, max(last_seen) as last_seen, values(atk) as atk, values(c2) as c2 by entity, stage
+| sort 0 entity first_seen
+| eval stage_label = stage . "@" . strftime(first_seen, "%H:%M:%S")
+| stats dc(stage) as n_stages, sum(stage_risk) as total_risk, min(first_seen) as first_seen, max(last_seen) as last_seen, list(stage_label) as timeline, values(atk) as attacker_ip, values(c2) as c2_ip by entity
+| where n_stages >= 3
+| eval victim_ip = entity,
+       attacker_ip = mvindex(attacker_ip, 0),
+       c2_ip = mvindex(c2_ip, 0)
+| eval src_ip = coalesce(attacker_ip, victim_ip),
+       dest_ip = victim_ip,
+       evidence = "uc5_chain: stages=" . n_stages . "/5, total_risk=" . total_risk . ", rank=" . if(total_risk >= 120, "high", "normal") . ", timeline=" . mvjoin(timeline, " > ")
+| table src_ip, dest_ip, first_seen, last_seen, evidence, attacker_ip, victim_ip, c2_ip, total_risk, n_stages

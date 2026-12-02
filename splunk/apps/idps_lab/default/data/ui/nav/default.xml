@@ -1,0 +1,5 @@
+<nav search_view="search">
+  <view name="overview" default="true"/>
+  <view name="response_queue"/>
+  <view name="search"/>
+</nav>

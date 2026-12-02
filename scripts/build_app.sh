@@ -49,7 +49,9 @@ for f in "$REPO_ROOT"/detections/*/*.spl; do
     # Splunk can dau '\' cuoi dong de noi dong
     if [[ -n "$resp" ]]; then
       case "$resp" in auto|queue) ;; *) echo "ERROR: $f response khong hop le: $resp" >&2; exit 1;; esac
-      case "$resp_action" in block_src|block_dst|block_egress|isolate_host) ;; *) echo "ERROR: $f response_action khong hop le: $resp_action" >&2; exit 1;; esac
+      for a in ${resp_action//,/ }; do
+        case "$a" in block_src|block_dst|block_egress|isolate_host) ;; *) echo "ERROR: $f response_action khong hop le: $a" >&2; exit 1;; esac
+      done
       echo "counttype = number of events"
       echo "relation = greater than"
       echo "quantity = 0"
