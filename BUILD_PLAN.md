@@ -15,7 +15,7 @@ Nguồn: `Group7_Proposal_NT204_IDPS_v3.docx`. File này dùng để giám sát 
 | S2 | Log ingestion & data quality | Core | M1 | ⬜ | 0 |
 | S3 | ~~Benign traffic & baseline~~ (gộp vào S4) | — | — | ➖ | — |
 | S4 | Detection engineering (Basic rules + UC1–UC4, kèm benign backtest) | Core | M1 (Basic) · M3 (UC1, UC2, `.sig`/`.intel`, benign) · M4 (UC3, UC4) | ⬜ | 0 |
-| S5 | Prevention & response (Block Agent, playbook) | Core | M2 | ⬜ | 0 |
+| S5 | Prevention & response (Block Agent, playbook) | Core | M2 | 🟨 | 85 |
 | S6 | UC5 multi-stage correlation & dashboard | Sau-S4 | M2 | ⬜ | 0 |
 | S7 | Testing & evaluation | Core | M4 (tổng hợp) · mỗi người chạy UC của mình | ⬜ | 0 |
 | S8 | Tuning, evasion, báo cáo & demo | Mở rộng/Final | Cả nhóm | ⬜ | 0 |
@@ -156,16 +156,16 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 ## S5 – Prevention & response
 **Mục tiêu:** Từ cảnh báo Splunk dẫn tới chặn trên nftables một cách an toàn.
 **Phụ thuộc:** S1 (nftables), S2 (Splunk, index `fw_audit`). Phần lớn làm được ngay sau S2, test alert action bằng alert giả (`makeresults`) theo schema `detections` đã chốt ở S0. S4 chỉ cần cho bước nghiệm thu end-to-end (thay alert giả bằng rule thật).
-- [ ] nftables set có timeout (blocked_src/dst/egress, isolated_hosts)
-- [ ] Block Agent Python (`lab/vm2-firewall-zeek/block-agent`): chỉ nghe mgmt-net, chỉ nhận IP VM5 + token
-- [ ] 4 action cố định (block_src, block_dst, block_egress, isolate_host), validate tham số, không chạy lệnh tùy ý
-- [ ] Allowlist (VM2, VM5, gateway, admin)
-- [ ] Audit log → index `fw_audit`
-- [ ] Splunk webhook/custom alert action gửi yêu cầu chặn
-- [ ] Playbook Bảng 3.3 (`playbooks/`): basic tự động; UC1–UC5 analyst duyệt
-- [ ] Queue cảnh báo chờ duyệt trên dashboard
-- [ ] Unit test Block Agent; test an toàn (không chặn allowlist)
-- [ ] Ghi giới hạn: intra-LAN isolate thủ công, chặn sau phát hiện
+- [x] nftables set có timeout (blocked_src/dst/egress, isolated_hosts)
+- [x] Block Agent Python (`lab/vm2-firewall-zeek/block-agent`): chỉ nghe mgmt-net, chỉ nhận IP VM5 + token *(đã có code + test mock, chờ nghiệm thu trên VM)*
+- [x] 4 action cố định (block_src, block_dst, block_egress, isolate_host), validate tham số, không chạy lệnh tùy ý *(đã có code + test mock, chờ nghiệm thu trên VM)*
+- [x] Allowlist (VM2, VM5, gateway, admin) *(đã có code + test mock, chờ nghiệm thu trên VM)*
+- [x] Audit log → index `fw_audit` *(đã có code + test mock, chờ nghiệm thu trên VM)*
+- [x] Splunk webhook/custom alert action gửi yêu cầu chặn *(alert action `block_agent` + wiring trong `build_app.sh`; chờ test với Splunk thật)*
+- [x] Playbook Bảng 3.3 (`playbooks/`): basic tự động; UC1–UC5 analyst duyệt
+- [x] Queue cảnh báo chờ duyệt trên dashboard *(KV `pending_actions` + view `response_queue` + CLI duyệt; chờ test với Splunk thật)*
+- [x] Unit test Block Agent; test an toàn (không chặn allowlist) *(21 test chạy được trên máy dev; còn test `nft` thật và hết hạn timeout trên VM2)*
+- [x] Ghi giới hạn: intra-LAN isolate thủ công, chặn sau phát hiện
 
 **DoD:** Basic rule tự động chặn IP ngoài, lệnh hết hạn đúng timeout; UC chặn được sau khi analyst duyệt; mọi hành động có audit log.
 **Deliverable:** `lab/vm2-firewall-zeek/block-agent`, `playbooks/`, alert action trong app.
@@ -237,3 +237,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-11-27 | Kế hoạch | Chuyển sang làm tuần tự từng stage trọn vẹn, bỏ gán sẵn người, thêm quy ước bàn giao OVA |
 | 2026-11-27 | Kế hoạch | Gộp S3 vào S4 (rule công khai + benign ngắn để backtest, bỏ baseline 24–48h); cho phép soạn nháp stage sau, nghiệm thu sau |
 | 2026-11-27 | Kế hoạch | Phân công: M1 S1+S2+Basic; M2 S5+S6; M3 UC1, UC2, `.sig`/`.intel`, benign; M4 UC3, UC4 + tổng hợp S7. Script tấn công + `ground_truth` chuyển vào S4; S5 phụ thuộc S1, S2 |
+| 2026-12-02 | S5 | Block Agent (HTTPS, token, allowlist, audit), alert action `block_agent`, KV queue + CLI duyệt, playbook Bảng 3.3, wiring `# response:` trong `build_app.sh`; chờ nghiệm thu trên lab VM |

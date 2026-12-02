@@ -10,3 +10,12 @@
 - Lab cô lập, không có traffic Internet thật.
 
 > Bổ sung các giới hạn phát hiện từng use case sau khi tuning (S8).
+
+## Giới hạn của prevention & response (S5)
+
+- Cô lập (`isolate_host`) chỉ cắt luồng đi qua VM2; dò quét giữa hai máy cùng LAN (VM6 ↔ VM4) không qua tường lửa nên phải cô lập thủ công (ngắt NIC/VM trên hypervisor).
+- Chặn xảy ra sau phát hiện: trễ tối thiểu = chu kỳ scheduled search + ingest + (với UC1–UC5) thời gian analyst duyệt; một phần lưu lượng tấn công đã lọt.
+- Chỉ Basic rule được chặn tự động (`block_src`, 30 phút); UC1–UC5 luôn qua analyst duyệt.
+- `block_dst` áp dụng cho toàn mạng; duyệt nhầm IP dùng chung (ví dụ resolver VM4, update server) gây gián đoạn. Allowlist mặc định chỉ gồm VM2, VM5, gateway, mgmt-net và IP admin bổ sung.
+- Block Agent chỉ thao tác trên 4 nftables set có timeout, không có hành động gỡ chặn: lệnh tự hết hạn hoặc gỡ thủ công bằng `nft delete element`.
+- Cert/token Block Agent là tự ký/sinh cục bộ cho lab, copy thủ công sang VM5.
