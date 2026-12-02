@@ -1,0 +1,9 @@
+detection_name,stage
+Signature - Web Exploit Payload,exploit
+UC2 - Direct External DNS Specification Violation,egress
+UC1 - DMZ Matrix 3.2 Violation,pivot
+UC1 - Internal Recon and New Baseline Pair,pivot
+UC2 - DNS Tunneling Anomaly,c2
+UC4 - C2 Beaconing Behavior,c2
+UC4 - C2 IOC Match,c2
+UC3 - Data Exfiltration,exfil

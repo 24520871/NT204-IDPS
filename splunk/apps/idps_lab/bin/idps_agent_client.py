@@ -10,12 +10,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Hanh dong -> ten tham so ma Block Agent mong doi, lay tu cac cot cua ket qua detection
+# Hanh dong -> {tham so cua Block Agent: cac cot ung vien trong ket qua detection (cot dau tien khong rong thang)}
+# attacker_ip / victim_ip / c2_ip chi co o ket qua UC5; cac rule khac roi ve src_ip / dest_ip.
 ACTION_PARAMS = {
-    "block_src": {"src_ip": "src_ip"},
-    "block_dst": {"dst_ip": "dest_ip"},
-    "block_egress": {"src_ip": "src_ip", "dst_ip": "dest_ip"},
-    "isolate_host": {"host_ip": "src_ip"},
+    "block_src": {"src_ip": ("attacker_ip", "src_ip")},
+    "block_dst": {"dst_ip": ("c2_ip", "dest_ip")},
+    "block_egress": {"src_ip": ("src_ip",), "dst_ip": ("dest_ip",)},
+    "isolate_host": {"host_ip": ("victim_ip", "src_ip")},
 }
 DEFAULT_TIMEOUT_S = 1800
 KV_PATH = "/servicesNS/nobody/idps_lab/storage/collections/data/pending_actions"
@@ -27,8 +28,8 @@ def build_params(action, row):
     if not mapping:
         return None
     params = {}
-    for param, column in mapping.items():
-        val = (row.get(column) or "").strip()
+    for param, columns in mapping.items():
+        val = next((v for v in ((row.get(c) or "").strip() for c in columns) if v), "")
         if not val:
             return None
         params[param] = val

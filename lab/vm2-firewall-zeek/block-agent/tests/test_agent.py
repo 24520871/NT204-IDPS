@@ -266,6 +266,36 @@ class ActionScriptTests(unittest.TestCase):
         n = self.run_rows(rows, mode="auto", action="block_src")
         self.assertEqual(n, action_script.MAX_ROWS)
 
+    UC5_ROW = {"src_ip": "10.0.0.10", "dest_ip": "10.0.1.10", "attacker_ip": "10.0.0.10", "victim_ip": "10.0.1.10",
+               "c2_ip": "10.0.0.12", "uc": "uc5", "detection_name": "UC5 - Multi-Stage Attack Chain",
+               "severity": "critical", "evidence": "uc5_chain"}
+
+    def test_uc5_row_queues_three_actions_in_playbook_order(self):
+        n = self.run_rows([self.UC5_ROW], mode="queue", action="block_dst,isolate_host,block_src", timeout_s="3600")
+        self.assertEqual(n, 3)
+        self.assertEqual([(r["action"], r["params"]) for r in self.kv.records],
+                         [("block_dst", {"dst_ip": "10.0.0.12"}),
+                          ("isolate_host", {"host_ip": "10.0.1.10"}),
+                          ("block_src", {"src_ip": "10.0.0.10"})])
+        self.assertEqual({r["uc"] for r in self.kv.records}, {"uc5"})
+        self.assertEqual(self.sent, [])
+
+    def test_uc5_never_auto_even_if_configured(self):
+        self.run_rows([self.UC5_ROW], mode="auto", action="block_src,block_dst")
+        self.assertEqual(self.sent, [])
+        self.assertEqual(len(self.kv.records), 2)
+
+    def test_uc5_without_c2_skips_only_that_action(self):
+        row = dict(self.UC5_ROW, c2_ip="", dest_ip="")  # khong biet C2: khong duoc doan
+        n = self.run_rows([row], mode="queue", action="block_dst,isolate_host,block_src")
+        self.assertEqual(n, 2)
+        self.assertEqual([r["action"] for r in self.kv.records], ["isolate_host", "block_src"])
+
+    def test_build_params_uc5_columns_fall_back_to_src_dest(self):
+        self.assertEqual(client.build_params("block_src", {"attacker_ip": "1.1.1.1", "src_ip": "2.2.2.2"}), {"src_ip": "1.1.1.1"})
+        self.assertEqual(client.build_params("block_src", {"src_ip": "2.2.2.2"}), {"src_ip": "2.2.2.2"})
+        self.assertEqual(client.build_params("block_dst", {"dest_ip": "3.3.3.3"}), {"dst_ip": "3.3.3.3"})
+
     def test_build_params(self):
         self.assertEqual(client.build_params("isolate_host", {"src_ip": "10.0.1.10"}), {"host_ip": "10.0.1.10"})
         self.assertIsNone(client.build_params("block_dst", {"src_ip": "1.1.1.1"}))

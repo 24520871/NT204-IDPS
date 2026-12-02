@@ -40,21 +40,21 @@ def effective_mode(mode, action, uc):
 
 def process(rows, cfg, session_key, server_uri, agent_send=client.send_action, kv=client):
     """Tra ve so dong da xu ly. Tach khoi main de test."""
-    action = cfg.get("action", "")
+    actions = [a.strip() for a in (cfg.get("action") or "").split(",") if a.strip()]  # UC5: nhieu hanh dong, giu thu tu
     timeout_s = int(cfg.get("timeout_s") or client.DEFAULT_TIMEOUT_S)
     agent_url = cfg.get("agent_url") or DEFAULT_AGENT_URL
     ca_file = cfg.get("ca_file") or os.path.join(APP_LOCAL, "block_agent_ca.pem")
     token_file = cfg.get("token_file") or os.path.join(APP_LOCAL, "block_agent.token")
     done, seen = 0, set()
-    for row in rows[:MAX_ROWS]:
+    for row, action in ((r, a) for r in rows[:MAX_ROWS] for a in actions):
         params = client.build_params(action, row)
         if params is None:
             log("bo qua dong thieu truong cho %s: %s" % (action, row.get("src_ip")))
             continue
         key = client.params_key(params)
-        if key in seen:
+        if (action, key) in seen:
             continue
-        seen.add(key)
+        seen.add((action, key))
         uc = row.get("uc", "")
         mode = effective_mode(cfg.get("mode", "queue"), action, uc)
         reason = "%s %s" % (row.get("detection_name", "")[:60].replace(",", " "), uc)
