@@ -1,0 +1,33 @@
+# name: UC3 - Data Exfiltration
+# uc: uc3
+# technique: anomaly
+# severity: high
+# risk_score: 60
+# cron: */5 * * * *
+# earliest: -15m
+# latest: now
+
+(index=zeek_dmz OR index=zeek_lan) `zeek_conn`
+| eval orig_ip = coalesce('id.orig_h', src_ip, src),
+       resp_ip = coalesce('id.resp_h', dest_ip, dest),
+       bytes_out = tonumber(coalesce(orig_bytes, bytes_out, 0)),
+       bytes_in  = tonumber(coalesce(resp_bytes, bytes_in, 0)),
+       dur       = tonumber(coalesce(duration, 0)),
+       ts_epoch  = coalesce(strptime(ts, "%Y-%m-%dT%H:%M:%S.%6NZ"), _time)
+| where (cidrmatch("10.0.1.0/24", orig_ip) OR cidrmatch("10.0.2.0/24", orig_ip))
+  AND NOT (cidrmatch("10.0.1.0/24", resp_ip) OR cidrmatch("10.0.2.0/24", resp_ip) OR cidrmatch("10.0.9.0/24", resp_ip))
+| stats sum(bytes_out) as total_out,
+        sum(bytes_in) as total_in,
+        max(dur) as max_duration,
+        count as conn_count,
+        values(service) as services,
+        min(ts_epoch) as first_seen,
+        max(ts_epoch) as last_seen
+        by orig_ip, resp_ip
+| eval out_in_ratio = round(total_out / if(total_in > 0, total_in, 1), 2),
+       total_out_mb = round(total_out / 1048576, 2)
+| where (total_out > 10485760 AND out_in_ratio >= 5) OR (total_out > 52428800) OR (max_duration > 300 AND out_in_ratio >= 3)
+| eval src_ip = orig_ip,
+       dest_ip = resp_ip,
+       evidence = "exfil_anomaly: out=" . total_out_mb . "MB, in=" . total_in . "B, ratio=" . out_in_ratio . ", max_dur=" . round(max_duration, 1) . "s, conns=" . conn_count . ", svc=" . mvjoin(services, ",")
+| table src_ip, dest_ip, first_seen, last_seen, evidence

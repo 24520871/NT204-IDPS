@@ -1,0 +1,37 @@
+# name: UC4 - C2 Beaconing Behavior
+# uc: uc4
+# technique: anomaly
+# severity: high
+# risk_score: 50
+# cron: */5 * * * *
+# earliest: -30m
+# latest: now
+
+(index=zeek_dmz OR index=zeek_lan) `zeek_conn`
+| eval orig_ip = coalesce('id.orig_h', src_ip, src),
+       resp_ip = coalesce('id.resp_h', dest_ip, dest),
+       resp_p  = coalesce('id.resp_p', dest_port),
+       bytes_out = tonumber(coalesce(orig_bytes, bytes_out, 0)),
+       ts_epoch  = coalesce(strptime(ts, "%Y-%m-%dT%H:%M:%S.%6NZ"), _time)
+| where (cidrmatch("10.0.1.0/24", orig_ip) OR cidrmatch("10.0.2.0/24", orig_ip))
+  AND NOT (cidrmatch("10.0.1.0/24", resp_ip) OR cidrmatch("10.0.2.0/24", resp_ip) OR cidrmatch("10.0.9.0/24", resp_ip))
+| sort 0 orig_ip, resp_ip, resp_p, ts_epoch
+| streamstats current=f last(ts_epoch) as prev_ts by orig_ip, resp_ip, resp_p
+| eval delta = ts_epoch - prev_ts
+| where isnotnull(delta) AND delta >= 2 AND delta <= 600
+| stats count as beacon_count,
+        avg(delta) as avg_interval,
+        stdev(delta) as stdev_interval,
+        avg(bytes_out) as avg_bytes,
+        stdev(bytes_out) as stdev_bytes,
+        min(ts_epoch) as first_seen,
+        max(ts_epoch) as last_seen
+        by orig_ip, resp_ip, resp_p
+| where beacon_count >= 8
+| eval interval_cv = round(stdev_interval / if(avg_interval > 0, avg_interval, 1), 3),
+       size_cv     = round(stdev_bytes / if(avg_bytes > 0, avg_bytes, 1), 3)
+| where interval_cv <= 0.25 AND size_cv <= 0.35
+| eval src_ip = orig_ip,
+       dest_ip = resp_ip,
+       evidence = "c2_beacon: count=" . beacon_count . ", port=" . resp_p . ", avg_int=" . round(avg_interval, 2) . "s (cv=" . interval_cv . "), avg_bytes=" . round(avg_bytes, 0) . " (cv=" . size_cv . ")"
+| table src_ip, dest_ip, first_seen, last_seen, evidence
