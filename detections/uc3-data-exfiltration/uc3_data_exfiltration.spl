@@ -29,5 +29,5 @@
 | where (total_out > 10485760 AND out_in_ratio >= 5) OR (total_out > 52428800) OR (max_duration > 300 AND out_in_ratio >= 3)
 | eval src_ip = orig_ip,
        dest_ip = resp_ip,
-       evidence = "exfil_anomaly: out=" . total_out_mb . "MB, in=" . total_in . "B, ratio=" . out_in_ratio . ", max_dur=" . round(max_duration, 1) . "s, conns=" . conn_count . ", svc=" . mvjoin(services, ",")
+       evidence = "exfil_anomaly: out=" . total_out_mb . "MB, in=" . total_in . "B, ratio=" . out_in_ratio . ", max_dur=" . round(max_duration, 1) . "s, conns=" . conn_count . ", svc=" . coalesce(mvjoin(services, ","), "unknown")
 | table src_ip, dest_ip, first_seen, last_seen, evidence

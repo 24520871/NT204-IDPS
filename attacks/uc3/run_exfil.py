@@ -47,7 +47,7 @@ def send_exfil_tcp(dest_ip: str, port: int, total_bytes: int, chunk_size: int = 
 def main() -> None:
     parser = argparse.ArgumentParser(description="UC3 Data Exfiltration simulator with ground_truth logging")
     parser.add_argument("--dest-ip", default="10.0.0.13", help="Destination IP (default: 10.0.0.13)")
-    parser.add_argument("--port", type=int, default=8080, help="Destination port (default: 8080)")
+    parser.add_argument("--port", type=int, default=80, help="Destination port (default: 80; firewall only allows LAN->ext TCP 80/443)")
     parser.add_argument("--size-mb", type=float, default=15.0, help="Payload size in MB (default: 15.0)")
     parser.add_argument("--duration-sec", type=float, default=0.0, help="Optional spread duration in seconds")
     parser.add_argument("--src-host", default="", help="Source IP/host override")
