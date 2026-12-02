@@ -1,0 +1,26 @@
+# name: UC4 - C2 IOC Match
+# uc: uc4
+# technique: signature
+# severity: critical
+# risk_score: 70
+# cron: */5 * * * *
+# earliest: -15m
+# latest: now
+
+(index=zeek_dmz OR index=zeek_lan) `zeek_intel`
+| eval orig_ip   = coalesce('id.orig_h', src_ip, src),
+       resp_ip   = coalesce('id.resp_h', dest_ip, dest),
+       indicator = coalesce('seen.indicator', indicator, threat_key, "unknown"),
+       ind_type  = coalesce('seen.indicator_type', indicator_type, "unknown"),
+       ts_epoch  = coalesce(strptime(ts, "%Y-%m-%dT%H:%M:%S.%6NZ"), _time)
+| where (cidrmatch("10.0.1.0/24", orig_ip) OR cidrmatch("10.0.2.0/24", orig_ip))
+| stats count as hit_count,
+        values(indicator) as indicators,
+        values(ind_type) as indicator_types,
+        min(ts_epoch) as first_seen,
+        max(ts_epoch) as last_seen
+        by orig_ip, resp_ip
+| eval src_ip = orig_ip,
+       dest_ip = resp_ip,
+       evidence = "c2_intel_match: hits=" . hit_count . ", indicator=" . mvjoin(indicators, ",") . ", type=" . mvjoin(indicator_types, ",")
+| table src_ip, dest_ip, first_seen, last_seen, evidence
