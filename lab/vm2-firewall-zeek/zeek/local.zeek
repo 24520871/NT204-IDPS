@@ -115,3 +115,6 @@ redef digest_salt = "Please change this value.";
 
 @load policy/tuning/json-logs
 @load policy/protocols/conn/community-id-logging
+
+# NT204 IDPS: signature .sig, intel .intel, truong idps_sensor (chep tu zeek/ cua repo boi apply.sh)
+@load site-idps

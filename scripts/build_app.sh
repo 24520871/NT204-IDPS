@@ -29,6 +29,7 @@ for f in "$REPO_ROOT"/detections/*/*.spl; do
   uc=$(hdr "$f" uc); technique=$(hdr "$f" technique)
   severity=$(hdr "$f" severity); risk=$(hdr "$f" risk_score)
   cron=$(hdr "$f" cron); earliest=$(hdr "$f" earliest); latest=$(hdr "$f" latest)
+  resp=$(hdr "$f" response); resp_action=$(hdr "$f" response_action); resp_timeout=$(hdr "$f" response_timeout)
   for k in uc technique severity risk; do
     [[ -n "${!k}" ]] || { echo "ERROR: $f thieu header '$k'" >&2; exit 1; }
   done
@@ -46,6 +47,21 @@ for f in "$REPO_ROOT"/detections/*/*.spl; do
     echo "dispatch.earliest_time = ${earliest:--15m}"
     echo "dispatch.latest_time = ${latest:-now}"
     # Splunk can dau '\' cuoi dong de noi dong
+    if [[ -n "$resp" ]]; then
+      case "$resp" in auto|queue) ;; *) echo "ERROR: $f response khong hop le: $resp" >&2; exit 1;; esac
+      case "$resp_action" in block_src|block_dst|block_egress|isolate_host) ;; *) echo "ERROR: $f response_action khong hop le: $resp_action" >&2; exit 1;; esac
+      echo "counttype = number of events"
+      echo "relation = greater than"
+      echo "quantity = 0"
+      echo "alert.digest_mode = 0"
+      echo "alert.suppress = 1"
+      echo "alert.suppress.fields = src_ip,dest_ip"
+      echo "alert.suppress.period = 30m"
+      echo "action.block_agent = 1"
+      echo "action.block_agent.param.mode = $resp"
+      echo "action.block_agent.param.action = $resp_action"
+      echo "action.block_agent.param.timeout_s = ${resp_timeout:-1800}"
+    fi
     echo "search = $(printf '%s' "$body" | sed ':a;N;$!ba;s/\n/ \\\n/g')"
     echo
   } >> "$SS"

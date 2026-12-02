@@ -51,7 +51,7 @@ def main() -> None:
     parser.add_argument("--size-mb", type=float, default=15.0, help="Payload size in MB (default: 15.0)")
     parser.add_argument("--duration-sec", type=float, default=0.0, help="Optional spread duration in seconds")
     parser.add_argument("--src-host", default="", help="Source IP/host override")
-    parser.add_argument("--gt-file", default="attacks/uc3/ground_truth_uc3.jsonl", help="Ground truth output file")
+    parser.add_argument("--gt-file", default=os.environ.get("GROUND_TRUTH_LOG", "/tmp/idps_ground_truth.jsonl"), help="Ground truth output file")
     parser.add_argument("--dry-run", action="store_true", help="Only write ground_truth without sending network traffic")
     args = parser.parse_args()
 

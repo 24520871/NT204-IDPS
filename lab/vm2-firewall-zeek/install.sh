@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 if want packages; then
   log "[packages]"
   apt-get update
-  apt_install nftables chrony tcpdump openssh-server
+  apt_install nftables chrony tcpdump openssh-server gettext-base openssl python3
   # TODO (S2): Zeek (kem community_id), Splunk Universal Forwarder
 fi
 
@@ -40,5 +40,4 @@ EOF
   systemctl restart chrony
 
   bash "$HERE/apply.sh"
-  # TODO (S5): user blockagent, /etc/block-agent/token
 fi

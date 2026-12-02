@@ -15,5 +15,9 @@ log "Deploy vao $SPLUNK_HOME/etc/apps/$APP"
 mkdir -p "$SPLUNK_HOME/etc/apps/$APP"
 cp -a "$BUILD_DIR/." "$SPLUNK_HOME/etc/apps/$APP/"
 
-# TODO (S2): "$SPLUNK_HOME/bin/splunk" restart  (hoac debug/refresh)
+# props/transforms (dinh tuyen index) la cau hinh luc index: can restart
+runas="$(stat -c %U "$SPLUNK_HOME")"
+install -d -m 0755 -o "$runas" /opt/idps/ground_truth   # inputs.conf cua app theo doi thu muc nay
+chown -R "$runas" "$SPLUNK_HOME/etc/apps/$APP"
+sudo -u "$runas" "$SPLUNK_HOME/bin/splunk" restart
 log "deploy xong"

@@ -1,0 +1,26 @@
+[Unit]
+Description=NT204 IDPS Block Agent
+After=network-online.target nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=blockagent
+Group=blockagent
+EnvironmentFile=/etc/block-agent/agent.env
+ExecStart=/usr/bin/python3 /opt/block-agent/agent.py
+Restart=on-failure
+RestartSec=3
+
+# Chi can CAP_NET_ADMIN de sua nftables set
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/block-agent
+RestrictAddressFamilies=AF_INET AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

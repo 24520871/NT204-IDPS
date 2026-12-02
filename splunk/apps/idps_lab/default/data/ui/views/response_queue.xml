@@ -1,0 +1,40 @@
+<dashboard version="1.1">
+  <label>Response Queue</label>
+  <description>Hanh dong chan cho analyst duyet (UC1-UC5) va lich su audit cua Block Agent. Duyet bang: python3 bin/response_queue.py approve|reject &lt;request_id&gt;</description>
+  <row>
+    <panel>
+      <title>Cho duyet</title>
+      <table>
+        <search>
+          <query>| inputlookup pending_actions | where status="pending" | eval created=strftime(created,"%F %T") | table request_id created uc severity action params_key timeout_s detection_name evidence | sort created</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Da xu ly</title>
+      <table>
+        <search>
+          <query>| inputlookup pending_actions | where status!="pending" | eval decided_at=strftime(decided_at,"%F %T") | table request_id decided_at decided_by status action params_key result | sort - decided_at</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Audit Block Agent (fw_audit)</title>
+      <table>
+        <search>
+          <query>index=fw_audit sourcetype="idps:blockagent:audit" | table _time action params.* requested_by result timeout_s reason | sort - _time</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>

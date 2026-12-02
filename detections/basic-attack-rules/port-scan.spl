@@ -6,6 +6,9 @@
 # cron: */1 * * * *
 # earliest: -5m
 # latest: now
+# response: auto
+# response_action: block_src
+# response_timeout: 1800
 
 index=zeek_ext `zeek_conn`
 | eval _dedup_key=coalesce(community_id, uid)
@@ -14,7 +17,7 @@ index=zeek_ext `zeek_conn`
 | where isnotnull(src_ip) AND isnotnull(dest_ip) AND isnotnull(dest_port)
 | join type=left src_ip
     [ search index=fw_audit action IN ("block_src", "isolate_host") result="ok" earliest=-30m
-    | eval src_ip=coalesce(src_ip, params), is_blocked=1
+    | eval src_ip=coalesce('params.src_ip', 'params.host_ip', src_ip), is_blocked=1
     | stats max(is_blocked) as is_blocked by src_ip ]
 | where isnull(is_blocked)
 | eval is_fail=if(conn_state IN ("S0", "REJ", "RSTO", "RSTOS0", "RSTRH", "SH", "SHR", "OTH"), 1, 0)
