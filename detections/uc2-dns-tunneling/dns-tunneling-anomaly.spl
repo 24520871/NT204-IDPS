@@ -6,6 +6,9 @@
 # cron: */5 * * * *
 # earliest: -15m
 # latest: now
+# response: queue
+# response_action: block_dst
+# response_timeout: 3600
 
 (index=zeek_lan OR index=zeek_ext) `zeek_dns`
 | eval _dedup_key=coalesce(community_id, uid)."|".coalesce(trans_id,"")."|".coalesce(query,"")."|".coalesce(qtype_name,"")

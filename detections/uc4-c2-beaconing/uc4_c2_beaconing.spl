@@ -6,6 +6,9 @@
 # cron: */5 * * * *
 # earliest: -30m
 # latest: now
+# response: queue
+# response_action: block_dst
+# response_timeout: 3600
 
 (index=zeek_dmz OR index=zeek_lan) `zeek_conn`
 | eval orig_ip = coalesce('id.orig_h', src_ip, src),
