@@ -16,7 +16,7 @@ Nguồn: `Group7_Proposal_NT204_IDPS_v3.docx`. File này dùng để giám sát 
 | S3 | ~~Benign traffic & baseline~~ (gộp vào S4) | — | — | ➖ | — |
 | S4 | Detection engineering (Basic rules + UC1–UC4, kèm benign backtest) | Core | M1 (Basic) · M3 (UC1, UC2, `.sig`/`.intel`, benign) · M4 (UC3, UC4) | ⬜ | 0 |
 | S5 | Prevention & response (Block Agent, playbook) | Core | M2 | 🟨 | 85 |
-| S6 | UC5 multi-stage correlation & dashboard | Sau-S4 | M2 | ⬜ | 0 |
+| S6 | UC5 multi-stage correlation & dashboard | Sau-S4 | M2 | 🟨 | 80 |
 | S7 | Testing & evaluation | Core | M4 (tổng hợp) · mỗi người chạy UC của mình | ⬜ | 0 |
 | S8 | Tuning, evasion, báo cáo & demo | Mở rộng/Final | Cả nhóm | ⬜ | 0 |
 
@@ -173,11 +173,11 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 ## S6 – UC5 multi-stage correlation & dashboard
 **Mục tiêu:** Nhận diện chuỗi tấn công ≥ 3 giai đoạn trong cửa sổ 2 giờ.
 **Phụ thuộc:** S4, S5.
-- [ ] Cộng dồn `risk_score` theo thực thể từ index `detections`
-- [ ] Đếm số giai đoạn/kỹ thuật khác nhau; cảnh báo khi ≥ 3 giai đoạn / 2 giờ
-- [ ] Kịch bản chuỗi: web exploit → egress trái spec → pivot DB/dò LAN → C2 → exfil
-- [ ] Playbook UC5 (block_src + isolate_host + block_dst)
-- [ ] Dashboard tổng hợp (theo detection/kỹ thuật, host nhiều cảnh báo, IP/domain đáng chú ý, xu hướng, ingest, hành động chặn, queue duyệt)
+- [x] Cộng dồn `risk_score` theo thực thể từ index `detections` *(đã có rule + fixture `makeresults`, chờ chạy trên Splunk)*
+- [x] Đếm số giai đoạn/kỹ thuật khác nhau; cảnh báo khi ≥ 3 giai đoạn / 2 giờ *(đã có rule, chờ chạy trên Splunk)*
+- [x] Kịch bản chuỗi: web exploit → egress trái spec → pivot DB/dò LAN → C2 → exfil *(`attacks/uc5/run_uc5_chain.sh`, chờ chạy trên lab)*
+- [x] Playbook UC5 (block_src + isolate_host + block_dst)
+- [x] Dashboard tổng hợp (theo detection/kỹ thuật, host nhiều cảnh báo, IP/domain đáng chú ý, xu hướng, ingest, hành động chặn, queue duyệt) *(`overview.xml`, chờ kiểm tra trên Splunk)*
 - [ ] **Fallback** nếu thiếu thời gian: trình diễn bằng dashboard tương quan + chặn thủ công
 
 **DoD:** Chạy end-to-end chuỗi UC5, cảnh báo chuỗi fire, ghi lại các giai đoạn hoàn thành trước khi chặn.
@@ -238,3 +238,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-11-27 | Kế hoạch | Gộp S3 vào S4 (rule công khai + benign ngắn để backtest, bỏ baseline 24–48h); cho phép soạn nháp stage sau, nghiệm thu sau |
 | 2026-11-27 | Kế hoạch | Phân công: M1 S1+S2+Basic; M2 S5+S6; M3 UC1, UC2, `.sig`/`.intel`, benign; M4 UC3, UC4 + tổng hợp S7. Script tấn công + `ground_truth` chuyển vào S4; S5 phụ thuộc S1, S2 |
 | 2026-12-02 | S5 | Block Agent (HTTPS, token, allowlist, audit), alert action `block_agent`, KV queue + CLI duyệt, playbook Bảng 3.3, wiring `# response:` trong `build_app.sh`; chờ nghiệm thu trên lab VM |
+| 2026-12-02 | S6 | Rule UC5 (tương quan theo host, ≥ 3 giai đoạn / 2 giờ) + lookup `uc5_stage_map`, alert action nhiều hành động cho UC5, script chuỗi `attacks/uc5`, dashboard `overview`; chờ nghiệm thu trên lab |
