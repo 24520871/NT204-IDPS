@@ -23,6 +23,15 @@ sudo zeekctl diag
 
 Đường dẫn dữ liệu thường dùng là `/opt/zeek/spool/logger/`; kiểm tra `conn.log` có trường `community_id` và log có định dạng JSON. Kết quả lab đã xác nhận Zeek events xuất hiện trên Splunk index `zeek_all`; ảnh về Community ID và sự kiện nằm trong [`evaluation/evidence/s2/`](../../../evaluation/evidence/s2/).
 
+## Trường `idps_sensor` và nạp policy của nhóm
+
+`local.zeek` kết thúc bằng `@load site-idps`. `zeek/site-idps.zeek` (ở gốc repo) nạp signature (`.sig`), intel (`.intel`), đặt `Site::local_nets` và gắn trường `idps_sensor` (tên worker) vào mọi log để Splunk định tuyến index theo NIC. `apply.sh` chép `local.zeek`, `node.cfg`, `site-idps.zeek`, `signatures/`, `intel/` vào `$ZEEK_HOME` rồi chạy `zeekctl check` và `deploy`. Kiểm tra sau khi deploy:
+
+```bash
+sudo /opt/zeek/bin/zeekctl status
+head -n1 /opt/zeek/spool/logger/conn.log     # phải có "idps_sensor":"worker-..."
+```
+
 ## Checklist trạng thái
 
 - [x] Cụm Zeek có worker cho EXT, DMZ và LAN theo `node.cfg`.

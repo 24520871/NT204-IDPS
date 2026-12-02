@@ -18,11 +18,30 @@ nft -f /etc/nftables.conf
 systemctl enable nftables >/dev/null 2>&1 || true
 
 log "[zeek]"
-# TODO (S2): copy zeek/local.zeek, zeek/signatures/*.sig, zeek/intel/*.intel vao $ZEEK_HOME/share/zeek/site/
-#   "$ZEEK_HOME/bin/zeekctl" deploy
+ZEEK_SITE="$ZEEK_HOME/share/zeek/site"
+if [[ -x "$ZEEK_HOME/bin/zeekctl" ]]; then
+  REPO_ZEEK="$REPO_ROOT/zeek"
+  install -D -m 0644 "$HERE/zeek/local.zeek" "$ZEEK_SITE/local.zeek"
+  install -D -m 0644 "$HERE/zeek/node.cfg" "$ZEEK_HOME/etc/node.cfg"
+  install -D -m 0644 "$REPO_ZEEK/site-idps.zeek" "$ZEEK_SITE/site-idps.zeek"
+  for f in "$REPO_ZEEK"/signatures/*.sig; do install -D -m 0644 "$f" "$ZEEK_SITE/signatures/$(basename "$f")"; done
+  for f in "$REPO_ZEEK"/intel/*.intel; do install -D -m 0644 "$f" "$ZEEK_SITE/intel/$(basename "$f")"; done
+  "$ZEEK_HOME/bin/zeekctl" check
+  "$ZEEK_HOME/bin/zeekctl" deploy
+else
+  log "CANH BAO: khong thay $ZEEK_HOME/bin/zeekctl, bo qua cau hinh Zeek"
+fi
 
 log "[splunk forwarder]"
-# TODO (S2): copy uf/inputs.conf, uf/outputs.conf vao $SPLUNK_UF_HOME/etc/system/local/ ; restart UF
+if [[ -x "$SPLUNK_UF_HOME/bin/splunk" ]]; then
+  uf_user="$(stat -c %U "$SPLUNK_UF_HOME")"
+  for f in inputs.conf outputs.conf; do
+    install -D -m 0644 -o "$uf_user" "$HERE/uf/$f" "$SPLUNK_UF_HOME/etc/system/local/$f"
+  done
+  sudo -u "$uf_user" "$SPLUNK_UF_HOME/bin/splunk" restart
+else
+  log "CANH BAO: khong thay Splunk UF o $SPLUNK_UF_HOME, bo qua"
+fi
 
 log "[block-agent]"
 BA_DIR=/etc/block-agent

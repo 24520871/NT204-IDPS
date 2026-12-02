@@ -4,7 +4,7 @@ Universal Forwarder (UF) trên VM2 chuyển log Zeek và log kernel của firewa
 
 ## Cấu hình trong repository
 
-- [`inputs.conf`](inputs.conf) theo dõi `/opt/zeek/spool/logger/*.log`, gửi vào index `zeek_all` với sourcetype `zeek:json`.
+- [`inputs.conf`](inputs.conf) theo dõi `/opt/zeek/spool/logger/*.log`, gửi vào index `zeek_all` với sourcetype `zeek:json`; VM5 định tuyến tiếp sang `zeek_ext`/`zeek_dmz`/`zeek_lan` theo trường `idps_sensor` (xem `docs/integration-contract.md`).
 - Cùng file theo dõi `/var/log/kern.log`, gửi vào index `fw_audit` với sourcetype `linux:kernel`.
 - [`outputs.conf`](outputs.conf) định tuyến tới `10.0.9.10:9997` qua output group `splunk_vm5`.
 - User dịch vụ UF phải đọc được `/var/log/kern.log`; trong máy lab đã được thêm vào group `adm`.
@@ -29,4 +29,4 @@ Tên user dịch vụ có thể khác theo cách cài đặt. Kết quả đã k
 
 ## Phạm vi hiện tại
 
-Chỉ cấu hình hai nguồn log ở trên. Chưa cấu hình input riêng cho audit Block Agent; Block Agent là phần việc giai đoạn sau.
+Ba nguồn: log Zeek, `kern.log` (firewall) và audit Block Agent (`/var/log/block-agent/audit.jsonl` -> `fw_audit`, sourcetype `idps:blockagent:audit`). `apply.sh` chép hai file cấu hình vào UF và restart.

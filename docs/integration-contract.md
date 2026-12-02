@@ -101,3 +101,9 @@ S7: mỗi người chạy chiến dịch cho UC của mình (M2 chạy UC5). S0 
 - Dedup luồng DMZ↔LAN theo `community_id`.
 - Tên file/field: tiếng Anh, `snake_case`.
 - Scheduled search: 1 phút (Basic), 5 phút (UC), cửa sổ chồng lấn.
+
+## Ingest Zeek và định tuyến index
+
+- UF (VM2) gửi mọi log Zeek vào index `zeek_all`, sourcetype `zeek:json`. Loại log (conn, dns, ...) phân biệt qua `source` (`*/conn.log`); macro `zeek_*` đóng gói điều kiện này (`splunk/apps/idps_lab/default/macros.conf`).
+- `zeek/site-idps.zeek` thêm trường `idps_sensor` (`worker-ext|worker-dmz|worker-lan`) vào mọi log. VM5 dùng `props.conf`/`transforms.conf` của app để định tuyến sang `zeek_ext`/`zeek_dmz`/`zeek_lan`. Log không có `idps_sensor` (stats, capture_loss...) ở lại `zeek_all`.
+- Định tuyến là cấu hình lúc index: sau khi deploy app phải restart Splunk (`lab/vm5-splunk/deploy_app.sh` đã làm), và chỉ áp dụng cho dữ liệu mới.

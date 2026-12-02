@@ -63,3 +63,14 @@ Trong lab đã xác nhận Zeek events ở index `zeek_all` và firewall `nft-de
 Để export OVA, tắt hoàn toàn guest trước, sau đó dùng VirtualBox Manager > File > Export Appliance và chọn VM cần bàn giao. Bảo quản OVA ở nơi phù hợp; OVA có thể chứa dữ liệu máy và không nên commit vào repository. Khi import bản sao để chạy đồng thời với máy gốc, chọn tạo địa chỉ MAC mới cho các adapter để tránh trùng MAC trên cùng mạng. Sau import, đối chiếu lại thứ tự adapter, tên Internal Network/Host-only, interface trong guest và địa chỉ IP trước khi bật nhiều VM.
 
 Danh sách bàn giao: VM1 Kali, VM2 Firewall/Zeek, VM3 Web Server, VM4 LAN Server, VM5 Splunk, VM6 Workstation. Không đưa mật khẩu, token hoặc khóa vào repo hay tài liệu bàn giao; trao đổi thông tin truy cập qua kênh được nhóm phê duyệt.
+
+## Kiểm tra sau khi áp dụng định tuyến index (cần chạy trên lab)
+
+Sau `apply.sh` (VM2) và `deploy_app.sh` (VM5), tạo vài kết nối từ VM1/VM6 rồi kiểm tra trên Splunk:
+
+```
+index=zeek_ext OR index=zeek_dmz OR index=zeek_lan | stats count by index, source
+index=zeek_* `zeek_conn` | head 5 | table _time index id.orig_h id.resp_h community_id idps_sensor
+```
+
+Kỳ vọng: `conn.log` có mặt ở cả ba index, các trường `id.orig_h`, `community_id` được tách ra (cần `KV_MODE=json` của app), `idps_sensor` khớp với index. Nếu `idps_sensor` vắng: kiểm tra `zeekctl diag` và log đã chạy lại sau deploy.
