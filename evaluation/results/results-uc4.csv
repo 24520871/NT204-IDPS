@@ -1,0 +1,18 @@
+uc,metric_group,metric_name,tuning_stage,value,unit,status,notes
+UC4,Detection,TP,baseline,0,count,Measured,True Positives from UC4 evaluation
+UC4,Detection,FN,baseline,5,count,Measured,False Negatives from UC4 evaluation
+UC4,Detection,Recall,baseline,0.0000,ratio,Measured,TP / (TP + FN) = 0 / 5
+UC4,Detection,Mean_Latency,baseline,Chưa có dữ liệu,seconds,Not Executed,No true positive detection latency recorded for UC4
+UC4,Detection,TP,post_tuning,Chưa có dữ liệu,count,Not Executed,No post-tuning UC4 run executed yet
+UC4,Detection,FN,post_tuning,Chưa có dữ liệu,count,Not Executed,No post-tuning UC4 run executed yet
+UC4,Detection,Recall,post_tuning,Chưa có dữ liệu,ratio,Not Executed,No post-tuning UC4 run executed yet
+UC4,FP_and_Neg,FP_Runs_Total,baseline,11,runs,Measured,Recorded in fp_runs.jsonl
+UC4,FP_and_Neg,N_neg,baseline,5,windows,Measured,Recorded in ~/s7_runs/neg_windows_15m.jsonl
+UC4,FP_and_Neg,FP_neg,baseline,0,count,Measured,Zero false positives across 5 negative windows
+UC4,FP_and_Neg,FPR,baseline,0.0,ratio,Measured,0 / 5 = 0.0
+UC4,FW_Audit,Total_Events,baseline,3542,events,Measured,80 apparmor + 3462 other kernel events on index=fw_audit
+UC4,FW_Audit,FW_Like_Keyword_Events,baseline,16,events,Measured,Events matching firewall/action keyword filter
+UC4,Enforcement,Segment_2_Latency,baseline,Chưa có dữ liệu,seconds,Not Executed,No enforcement/pipeline stage-2 execution logs on index=fw_audit
+UC4,Enforcement,Segment_3_Latency,baseline,Chưa có dữ liệu,seconds,Not Executed,No enforcement/blocking execution logs on index=fw_audit
+UC4,Enforcement,Bytes_Passed_Before_Block,baseline,Chưa có dữ liệu,bytes,Not Executed,No active inline block/drop byte counter logs
+UC4,Enforcement,False_Block_Rate,baseline,Chưa có dữ liệu,ratio,Not Executed,No active enforcement block/undo ground-truth logs

@@ -1,0 +1,16 @@
+/* =====================================================================
+   KIỂM TRA DEDUP THEO community_id TRÊN CÁC INDEX ZEEK
+   (zeek_ext, zeek_dmz, zeek_lan)
+   ===================================================================== */
+index IN ("zeek_ext", "zeek_dmz", "zeek_lan") earliest=-24h latest=now
+| where isnotnull(community_id) AND community_id!=""
+| stats dc(index) AS index_count,
+        values(index) AS seen_indexes,
+        count AS raw_events
+  BY community_id
+| eval duplicated_across_nics=if(index_count > 1, 1, 0),
+       extra_copies_before_dedup=if(raw_events > 1, raw_events - 1, 0)
+| stats count AS unique_community_ids,
+        sum(duplicated_across_nics) AS multi_nic_flows,
+        sum(extra_copies_before_dedup) AS total_duplicate_copies,
+        sum(raw_events) AS total_raw_events

@@ -4,8 +4,8 @@ Schema + SPL đối chiếu ground_truth với detections.
 
 ## Checklist
 
-- [ ] schema.md
-- [ ] match.spl
+- [x] schema.md
+- [x] match.spl
 
 ## Nạp ground truth vào Splunk
 

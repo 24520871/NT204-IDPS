@@ -1,0 +1,12 @@
+uc,metric_group,metric_name,tuning_stage,value,unit,status,notes
+Basic,Detection,Total_Episodes,baseline,15,episodes,Measured,5 runs of port scan HTTP and SSH brute force from VM1
+Basic,Detection,TP,baseline,0,count,Measured,True Positives matched with ground_truth
+Basic,Detection,FN,baseline,15,count,Measured,False Negatives missed by Basic rules
+Basic,Detection,FP,baseline,0,count,Measured,False Positives outside valid attack episodes
+Basic,Detection,Recall,baseline,0.0000,ratio,Measured,TP / (TP + FN)
+Basic,Detection,Precision,baseline,N/A,ratio,Measured,Undefined when TP + FP = 0
+Basic,Latency,Attack_To_Alert,baseline,N/A,seconds,Measured,No matched alerts in index=detections for this run
+Basic,Latency,Alert_To_Analyst_Approval,baseline,N/A,seconds,Not_Applicable,Rule response is auto; no manual analyst approval step
+Basic,Latency,Block_Request_To_Effective,baseline,N/A,seconds,Pending_Data,No block request or fw_audit effective timestamp recorded
+Basic,Response,Leaked_Traffic_Before_Block,baseline,N/A,events_or_bytes,Pending_Data,No block timestamp recorded to bound pre-block traffic
+Basic,Response,False_Block_Rate,baseline,N/A,ratio,Pending_Data,No block actions recorded in current run

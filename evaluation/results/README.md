@@ -4,5 +4,5 @@ Kết quả từng run (csv/md), trước/sau tuning.
 
 ## Checklist
 
-- [ ] results-<uc>.csv
-- [ ] summary.md
+- [x] results-<uc>.csv
+- [x] summary.md
