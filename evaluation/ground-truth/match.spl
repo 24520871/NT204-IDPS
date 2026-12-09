@@ -1,0 +1,54 @@
+/* =====================================================================
+   1. DETAIL: Đối chiếu từng episode trong ground_truth với index=detections
+   ===================================================================== */
+index=ground_truth earliest=0 latest=+30d
+| spath
+| dedup episode_id
+| where uc IN ("uc3", "uc4")
+| eval gt_start=coalesce(strptime(start_time, "%Y-%m-%dT%H:%M:%SZ"), strptime(start_time, "%Y-%m-%dT%H:%M:%S.%3NZ")),
+       gt_end=coalesce(strptime(end_time, "%Y-%m-%dT%H:%M:%SZ"), strptime(end_time, "%Y-%m-%dT%H:%M:%S.%3NZ"))
+| join type=left max=0 src_host, uc
+  [ search index=detections earliest=0 latest=+30d uc IN ("uc3", "uc4")
+    | rename src_ip AS src_host
+    | eval det_t=coalesce(tonumber(first_seen), _time)
+    | fields src_host, uc, det_t, detection_name ]
+| eval matched=if(isnotnull(det_t) AND det_t >= (gt_start - 15) AND det_t <= (gt_end + 120), 1, 0),
+       valid_det_t=if(matched==1, det_t, null()),
+       diff_sec=if(matched==1, round(det_t - gt_start, 2), null())
+| stats sum(matched) AS matched_alerts,
+        min(valid_det_t) AS first_det_epoch,
+        values(diff_sec) AS diffs_sec,
+        values(eval(if(matched==1, detection_name, null()))) AS detections
+  BY episode_id, uc, start_time, end_time, src_host, dest_host, gt_start
+| eval tp=if(matched_alerts > 0, 1, 0),
+       fn=if(matched_alerts == 0, 1, 0),
+       latency_sec=if(matched_alerts > 0, round(first_det_epoch - gt_start, 2), null())
+| sort start_time
+| table episode_id, uc, start_time, matched_alerts, latency_sec, diffs_sec, detections
+
+
+/* =====================================================================
+   2. SUMMARY: Tổng hợp TP, FN, Recall và Latency trung bình theo từng UC
+   ===================================================================== */
+index=ground_truth earliest=0 latest=+30d
+| spath
+| dedup episode_id
+| where uc IN ("uc3", "uc4")
+| eval gt_start=coalesce(strptime(start_time, "%Y-%m-%dT%H:%M:%SZ"), strptime(start_time, "%Y-%m-%dT%H:%M:%S.%3NZ")),
+       gt_end=coalesce(strptime(end_time, "%Y-%m-%dT%H:%M:%SZ"), strptime(end_time, "%Y-%m-%dT%H:%M:%S.%3NZ"))
+| join type=left max=0 src_host, uc
+  [ search index=detections earliest=0 latest=+30d uc IN ("uc3", "uc4")
+    | rename src_ip AS src_host
+    | eval det_t=coalesce(tonumber(first_seen), _time)
+    | fields src_host, uc, det_t, detection_name ]
+| eval matched=if(isnotnull(det_t) AND det_t >= (gt_start - 15) AND det_t <= (gt_end + 120), 1, 0),
+       valid_det_t=if(matched==1, det_t, null())
+| stats sum(matched) AS matched_alerts,
+        min(valid_det_t) AS first_det_epoch
+  BY episode_id, uc, gt_start
+| eval tp=if(matched_alerts > 0, 1, 0),
+       fn=if(matched_alerts == 0, 1, 0),
+       latency_sec=if(matched_alerts > 0, round(first_det_epoch - gt_start, 2), null())
+| stats sum(tp) AS TP, sum(fn) AS FN, avg(latency_sec) AS avg_latency_sec BY uc
+| eval total=TP + FN, recall=if(total > 0, round(TP / total, 4), 0)
+| table uc, TP, FN, total, recall, avg_latency_sec

@@ -187,16 +187,16 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 **Mục tiêu:** Số liệu đánh giá có thể tái lập.
 **Phụ thuộc:** S6 (kéo theo S4, S5). Dùng lại script tấn công và script benign đã viết ở S4, không viết mới.
 **Phân công:** mỗi người chạy chiến dịch cho UC của mình (M1: Basic; M3: UC1, UC2; M4: UC3, UC4; M2: UC5); M4 viết SPL đối chiếu, tính metrics và tổng hợp.
-- [ ] Ingest `ground_truth` từ script tấn công vào index `ground_truth`
-- [ ] Mỗi use case chạy ≥ 5 lần ở các thời điểm khác nhau, xen traffic lành tính
-- [ ] Kịch bản FP chạy song song (cron, backup, DNS dài hợp lệ)
-- [ ] Đơn vị: attack episode = mẫu dương; cửa sổ lành tính 15 phút/host = mẫu âm
-- [ ] SPL đối chiếu tự động ground truth ↔ detections
-- [ ] Metrics: Precision, Recall, FPR
+- [x] Ingest `ground_truth` từ script tấn công vào index `ground_truth`
+- [x] Mỗi use case chạy ≥ 5 lần ở các thời điểm khác nhau, xen traffic lành tính
+- [x] Kịch bản FP chạy song song (cron, backup, DNS dài hợp lệ)
+- [x] Đơn vị: attack episode = mẫu dương; cửa sổ lành tính 15 phút/host = mẫu âm
+- [x] SPL đối chiếu tự động ground truth ↔ detections
+- [x] Metrics: Precision, Recall, FPR
 - [ ] Latency 3 đoạn: attack→alert; alert→analyst duyệt (chỉ ghi nhận); yêu cầu chặn→rule có hiệu lực
 - [ ] Lượng traffic lọt trước khi chặn; tỷ lệ chặn nhầm
-- [ ] Basic rules đánh giá riêng
-- [ ] Lưu kết quả (`evaluation/results`) và bằng chứng (`evaluation/evidence`)
+- [x] Basic rules đánh giá riêng
+- [x] Lưu kết quả (`evaluation/results`) và bằng chứng (`evaluation/evidence`)
 
 **DoD:** Bảng metrics theo từng UC + Basic rules, kèm bằng chứng và mô tả giới hạn.
 **Deliverable:** `evaluation/**`.

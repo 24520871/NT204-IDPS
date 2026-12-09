@@ -4,6 +4,6 @@ Precision/Recall/FPR, latency 3 đoạn, bytes lọt, tỷ lệ chặn nhầm; d
 
 ## Checklist
 
-- [ ] metrics.spl
-- [ ] latency.spl
-- [ ] dedup.spl
+- [x] metrics.spl
+- [x] latency.spl
+- [x] dedup.spl

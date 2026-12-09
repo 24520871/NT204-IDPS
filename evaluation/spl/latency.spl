@@ -1,0 +1,37 @@
+/* =====================================================================
+   1. LATENCY ĐOẠN 1: attack -> alert (ground_truth vs detections)
+   ===================================================================== */
+index=ground_truth earliest=0 latest=+30d
+| spath
+| dedup episode_id
+| eval gt_start=coalesce(strptime(start_time, "%Y-%m-%dT%H:%M:%SZ"), strptime(start_time, "%Y-%m-%dT%H:%M:%S.%3NZ"))
+| join type=left max=0 src_host, uc
+  [ search index=detections earliest=0 latest=+30d
+    | rename src_ip AS src_host
+    | eval det_t=coalesce(tonumber(first_seen), _time)
+    | fields src_host, uc, det_t, detection_name ]
+| where isnotnull(det_t) AND det_t >= (gt_start - 15)
+| stats min(det_t) AS first_det_epoch BY episode_id, uc, gt_start
+| eval seg1_attack_to_alert_sec=round(first_det_epoch - gt_start, 2)
+| stats avg(seg1_attack_to_alert_sec) AS avg_seg1_sec,
+        perc50(seg1_attack_to_alert_sec) AS p50_seg1_sec,
+        max(seg1_attack_to_alert_sec) AS max_seg1_sec
+  BY uc
+
+
+/* =====================================================================
+   2. LATENCY ĐOẠN 2 & 3 + TRẠNG THÁI CHẶN (fw_audit)
+   Điều chỉnh tên trường theo log thực tế của fw_audit (VD: approved_time, applied_time, duration_ms, bytes_before_block)
+   ===================================================================== */
+index=fw_audit earliest=0 latest=+30d
+| eval audit_t=_time,
+       approved_t=coalesce(tonumber(approved_time), tonumber(reviewed_epoch), _time),
+       applied_t=coalesce(tonumber(applied_time), tonumber(enforced_epoch), _time),
+       seg3_enforce_sec=coalesce(tonumber(duration_ms)/1000.0, if(isnotnull(applied_t) AND isnotnull(approved_t), round(applied_t - approved_t, 3), null()))
+| stats count AS total_fw_actions,
+        sum(eval(if(match(lower(status), "(error|fail|denied|false_block|false_positive)"), 1, 0))) AS false_or_failed_blocks,
+        avg(seg3_enforce_sec) AS avg_seg3_enforce_sec,
+        sum(tonumber(coalesce(bytes_before_block, leaked_bytes, 0))) AS total_leaked_bytes
+  BY action, status
+| eval false_block_rate=if(total_fw_actions > 0, round(false_or_failed_blocks / total_fw_actions, 4), 0)
+| table action, status, total_fw_actions, false_or_failed_blocks, false_block_rate, avg_seg3_enforce_sec, total_leaked_bytes
