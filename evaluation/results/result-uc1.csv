@@ -1,0 +1,13 @@
+uc,metric_group,metric_name,tuning_stage,value,unit,status,notes
+UC1,Detection,Total_Episodes,baseline,12,episodes,Measured,10 initial episodes + 2 newly ingested episodes in index=ground_truth
+UC1,Detection,TP,baseline,12,count,Measured,All 12 UC1 episodes matched in ground_truth vs detections
+UC1,Detection,FN,baseline,0,count,Measured,Total_Episodes - TP
+UC1,Detection,FP,baseline,13,count,Measured,13 alerts from 10.0.2.10 -> 10.0.2.255 outside valid UC1 episode sources
+UC1,Detection,Recall,baseline,1.0000,ratio,Measured,TP / (TP + FN) = 12/12
+UC1,Detection,Precision,baseline,0.4800,ratio,Measured,TP / (TP + FP) = 12/25
+UC1,Detection,FPR,baseline,N/A,ratio,Pending_Benign_Window,FP / (FP + TN) using 15m benign windows per host
+UC1,Latency,Attack_To_Alert,baseline,6917.36,seconds,Measured,Mean det_time - gt_start across matched detections (6917.3636s)
+UC1,Latency,Alert_To_Analyst_Approval,baseline,N/A,seconds,Pending_Data,approval_time - alert_time (UC1 response=queue)
+UC1,Latency,Block_Request_To_Effective,baseline,N/A,seconds,Pending_Data,block_effective_time - block_request_time
+UC1,Response,Leaked_Traffic_Before_Block,baseline,N/A,events_or_bytes,Pending_Data,Traffic before isolate_host takes effect
+UC1,Response,False_Block_Rate,baseline,N/A,ratio,Pending_Data,False blocks / total block actions

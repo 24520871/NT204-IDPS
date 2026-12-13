@@ -1,0 +1,13 @@
+uc,metric_group,metric_name,tuning_stage,value,unit,status,notes
+UC5,Detection,Total_Episodes,baseline,5,episodes,Measured,"5 logical UC5 runs (run1..run5) across 8 episode_id entries (25 gt_events) from 1797178114 to 1797179788"
+UC5,Detection,TP,baseline,1,count,Measured,"run1 [1797178114..1797178493] matched by UC5 alert at 1797178200 (16:10:00 UTC)"
+UC5,Detection,FN,baseline,4,count,Measured,"run2..run5 had no UC5 alerts recorded within their respective ground_truth time windows"
+UC5,Detection,FP,baseline,32,count,Measured,"32 of 33 uc=uc5 alerts outside matched run1 window (7 on 10.0.2.21->10.0.2.21; 25 on 10.0.0.10->10.0.1.10)"
+UC5,Detection,Recall,baseline,0.2000,ratio,Measured,"TP / (TP + FN) = 1 / 5"
+UC5,Detection,Precision,baseline,0.0303,ratio,Measured,"TP / Total_Alerts = 1 / 33"
+UC5,Detection,FPR,baseline,N/A,ratio,Pending_Benign_Window,"FP / (FP + TN) using benign windows"
+UC5,Latency,Attack_To_Alert,baseline,86,seconds,Measured,"1797178200 - 1797178114 = 86s for matched run1"
+UC5,Latency,Alert_To_Analyst_Approval,baseline,N/A,seconds,Pending_Data,"approval_time - alert_time"
+UC5,Latency,Block_Request_To_Effective,baseline,N/A,seconds,Pending_Data,"block_effective_time - block_request_time"
+UC5,Response,Leaked_Traffic_Before_Block,baseline,N/A,events_or_bytes,Pending_Data,"Traffic before response action takes effect"
+UC5,Response,False_Block_Rate,baseline,N/A,ratio,Pending_Data,"False blocks / total block actions"
