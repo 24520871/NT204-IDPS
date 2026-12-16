@@ -16,5 +16,5 @@
 - IP update server `10.0.0.11:80/443` đã được loại khỏi rule beaconing (FP control).
 
 ## An toàn
-- Không duyệt nếu `dest_ip` là update server hợp lệ (`10.0.0.11`).
+- Không duyệt nếu `dest_ip` là update server hợp lệ (`10.0.0.11`) hoặc resolver VM4 (`10.0.2.10`, gặp khi IOC là domain).
 - `block_dst` áp dụng toàn mạng.

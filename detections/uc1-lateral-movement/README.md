@@ -21,6 +21,7 @@ Sau khi khai thác lỗ hổng Web DMZ (`10.0.1.10`) hoặc chiếm quyền máy
 2. **[`internal-recon-new-pair.spl`](internal-recon-new-pair.spl)** (`anomaly`, `risk_score=40`, `severity=medium`, cron `*/5 * * * *`):
    - Đối chiếu `(src_ip, dest_ip, dest_port, proto)` nội bộ với `baseline_pairs.csv`.
    - Cảnh báo khi xuất hiện cặp mới (`new_pair_conns >= 1`) hoặc nhiều kết nối thất bại (`REJ`/`S0`, `failed_conns >= 5` hoặc `unique_ports >= 5`).
+   - Bỏ qua gateway và địa chỉ broadcast (`10.0.1.255`, `10.0.2.255`): NetBIOS từ Samba trên VM4 từng gây 13 báo nhầm ở S7.
 
 ## Kịch bản kiểm thử lành tính & đáng ngờ
 

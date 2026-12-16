@@ -19,9 +19,11 @@ Kỹ thuật chính: anomaly-based + specification-based. Block: `block_egress` 
   * Chỉ xét lưu lượng xuất phát từ `10.0.1.0/24` (DMZ) hoặc `10.0.2.0/24` (LAN) và loại trừ lưu lượng nội bộ tới `10.0.1.0/24`, `10.0.2.0/24`, `10.0.9.0/24` (`mgmt-net`).
   * Tổng hợp theo cặp `(orig_ip, resp_ip)` để tính `total_out`, `total_in`, `out_in_ratio = total_out / max(total_in, 1)`, `max_duration` và `conn_count`.
   * Kích hoạt cảnh báo khi thỏa mãn một trong 3 điều kiện ngưỡng ban đầu:
-    1. `total_out > 10 MB` (`10485760` bytes) **và** `out_in_ratio >= 5`
-    2. `total_out > 50 MB` (`52428800` bytes)
-    3. `max_duration > 300s` **và** `out_in_ratio >= 3`
+    1. `total_out >= floor` **và** `out_in_ratio >= 5` **và** đích mới
+    2. `total_out >= max(2 × floor, 50 MB)` **và** `out_in_ratio >= 3`
+    3. `max_duration > 300s` **và** `total_out > 10 MB` **và** `out_in_ratio >= 3`
+  * `floor = max(10 MB, p99_bytes_out của host)`, lấy từ `baseline_hosts.csv` theo `src_ip`.
+  * Đích mới = cặp `(src_ip, dest_ip)` không có trong `baseline_pairs.csv`. File này hiện chỉ chứa cặp nội bộ nên mọi đích ngoài đều là mới; muốn miễn một đích backup hợp lệ khỏi điều kiện 1 thì thêm dòng cho cặp đó.
 * **Giới hạn kỹ thuật:** Khi kẻ tấn công sử dụng HTTPS/TLS để exfiltrate, Zeek chỉ quan sát được metadata tầng kết nối (`conn.log`/`ssl.log`) mà không kiểm tra được nội dung payload; kỹ thuật chia nhỏ dữ liệu (low-and-slow) dưới 10 MB trong mỗi cửa sổ 15 phút có thể lọt ngưỡng ban đầu và sẽ được đánh giá thêm ở giai đoạn tuning.
 
 ## Kịch bản kiểm thử & kiểm soát False Positive

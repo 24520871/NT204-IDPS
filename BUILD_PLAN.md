@@ -239,3 +239,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-11-27 | Kế hoạch | Phân công: M1 S1+S2+Basic; M2 S5+S6; M3 UC1, UC2, `.sig`/`.intel`, benign; M4 UC3, UC4 + tổng hợp S7. Script tấn công + `ground_truth` chuyển vào S4; S5 phụ thuộc S1, S2 |
 | 2026-12-02 | S5 | Block Agent (HTTPS, token, allowlist, audit), alert action `block_agent`, KV queue + CLI duyệt, playbook Bảng 3.3, wiring `# response:` trong `build_app.sh`; chờ nghiệm thu trên lab VM |
 | 2026-12-02 | S6 | Rule UC5 (tương quan theo host, ≥ 3 giai đoạn / 2 giờ) + lookup `uc5_stage_map`, alert action nhiều hành động cho UC5, script chuỗi `attacks/uc5`, dashboard `overview`; chờ nghiệm thu trên lab |
+| 2026-12-16 | S4, S7 | Sửa UC1 (bỏ broadcast), UC3 (cột lookup, đích mới), UC4 (khoảng cách trung vị; IOC đọc `zeek_all`); thêm `detected_at`; viết lại SPL đối chiếu theo khoảng giao nhau. Chưa chạy trên Splunk, cần deploy và đo lại S7 |

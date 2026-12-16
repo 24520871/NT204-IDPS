@@ -31,6 +31,7 @@ Thống nhất trước khi phát triển song song. Mọi thay đổi phải qu
 | `risk_score` | int | Điểm cố định theo bảng bên dưới, thang 0–100, cộng dồn ở UC5 |
 | `evidence` | string | Chuỗi bằng chứng/ngắn gọn, kèm link tới search |
 | `uc` | string | `basic`, `uc1`..`uc5` |
+| `detected_at` | epoch | Lúc rule phát hiện, `build_app.sh` tự thêm; dùng tính độ trễ (khác `first_seen` = lúc thấy luồng đầu tiên) |
 
 ## Bảng `risk_score` (đã chốt)
 
@@ -105,5 +106,5 @@ S7: mỗi người chạy chiến dịch cho UC của mình (M2 chạy UC5). S0 
 ## Ingest Zeek và định tuyến index
 
 - UF (VM2) gửi mọi log Zeek vào index `zeek_all`, sourcetype `zeek:json`. Loại log (conn, dns, ...) phân biệt qua `source` (`*/conn.log`); macro `zeek_*` đóng gói điều kiện này (`splunk/apps/idps_lab/default/macros.conf`).
-- `zeek/site-idps.zeek` thêm trường `idps_sensor` (`worker-ext|worker-dmz|worker-lan`) vào mọi log. VM5 dùng `props.conf`/`transforms.conf` của app để định tuyến sang `zeek_ext`/`zeek_dmz`/`zeek_lan`. Log không có `idps_sensor` (stats, capture_loss...) ở lại `zeek_all`.
+- `zeek/site-idps.zeek` thêm trường `idps_sensor` (`worker-ext|worker-dmz|worker-lan`) vào mọi log. VM5 dùng `props.conf`/`transforms.conf` của app để định tuyến sang `zeek_ext`/`zeek_dmz`/`zeek_lan`. Log không có `idps_sensor` (stats, capture_loss...) và log do node manager ghi (`intel.log`, `notice.log`) ở lại `zeek_all`.
 - Định tuyến là cấu hình lúc index: sau khi deploy app phải restart Splunk (`lab/vm5-splunk/deploy_app.sh` đã làm), và chỉ áp dụng cho dữ liệu mới.

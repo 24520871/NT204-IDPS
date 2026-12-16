@@ -4,7 +4,7 @@
 # Quy uoc header: xem docs/integration-contract.md ("Header file .spl").
 #   # name / uc / technique / severity / risk_score / cron / earliest / latest
 # Script tu them vao cuoi search:
-#   | eval detection_name=..., uc=..., technique=..., severity=..., risk_score=...
+#   | eval detection_name=..., uc=..., technique=..., severity=..., risk_score=..., detected_at=time()
 #   | collect index=detections
 set -euo pipefail
 
@@ -38,7 +38,7 @@ for f in "$REPO_ROOT"/detections/*/*.spl; do
   [[ "$risk" =~ ^[0-9]+$ ]] || { echo "ERROR: $f risk_score phai la so" >&2; exit 1; }
 
   body=$(grep -v '^#' "$f" | sed '/./,$!d' | sed -e :a -e '/^[[:space:]]*$/{$d;N;ba' -e '}')
-  body+=$'\n'"| eval detection_name=\"$name\", uc=\"$uc\", technique=\"$technique\", severity=\"$severity\", risk_score=$risk"
+  body+=$'\n'"| eval detection_name=\"$name\", uc=\"$uc\", technique=\"$technique\", severity=\"$severity\", risk_score=$risk, detected_at=time()"
   body+=$'\n'"| collect index=detections"
   {
     echo "[$name]"

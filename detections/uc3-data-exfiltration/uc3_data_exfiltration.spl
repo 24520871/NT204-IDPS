@@ -27,13 +27,14 @@
         min(ts_epoch) as first_seen,
         max(ts_epoch) as last_seen
         by orig_ip, resp_ip
-| lookup baseline_hosts.csv host as orig_ip OUTPUTNEW p99_bytes_out
+| lookup baseline_hosts.csv src_ip as orig_ip OUTPUT p99_bytes_out
+| lookup baseline_pairs.csv src_ip as orig_ip, dest_ip as resp_ip OUTPUT allowed as known_dest
 | eval p99_out = coalesce(tonumber(p99_bytes_out), 10485760),
        host_exfil_floor = if(p99_out > 10485760, p99_out, 10485760),
        large_upload_floor = if(host_exfil_floor * 2 > 52428800, host_exfil_floor * 2, 52428800),
        out_in_ratio = round(total_out / if(total_in > 0, total_in, 1), 2),
        total_out_mb = round(total_out / 1048576, 2),
-       is_new_dest = if(isnull(p99_bytes_out) OR total_in <= 1024, 1, 0)
+       is_new_dest = if(isnull(known_dest), 1, 0)
 | where (total_out >= host_exfil_floor AND out_in_ratio >= 5 AND is_new_dest == 1)
      OR (total_out >= large_upload_floor AND out_in_ratio >= 3)
      OR (max_duration > 300 AND total_out > 10485760 AND out_in_ratio >= 3)
