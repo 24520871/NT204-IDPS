@@ -1,5 +1,7 @@
 # Tổng kết đánh giá (UC3 & UC4)
 
+> **Cần đo lại.** Các số liệu dưới đây và trong `result*.csv` đo trước khi sửa rule UC1, UC3, UC4 và quy tắc đối chiếu (xem `ground-truth/schema.md`). Không so trực tiếp với kết quả đo sau này: độ trễ cũ tính theo `first_seen`, và các lần chạy UC3, UC4, UC5 cách nhau ngắn hơn cửa sổ của rule.
+
 ## File kết quả theo từng UC
 * `results-uc3.csv`: Kết quả đánh giá UC3 (`TP = 3`, `FN = 2`, `Recall = 0.6000`, độ trễ trung bình `~0.95s`).
 * `results-uc4.csv`: Kết quả đánh giá UC4 (`TP = 0`, `FN = 5`, `Recall = 0.0000`).

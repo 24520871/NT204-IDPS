@@ -10,13 +10,14 @@
 # response_action: block_dst
 # response_timeout: 3600
 
-(index=zeek_dmz OR index=zeek_lan) `zeek_intel`
+(index=zeek_all OR index=zeek_dmz OR index=zeek_lan) `zeek_intel`
 | eval orig_ip   = coalesce('id.orig_h', src_ip, src),
        resp_ip   = coalesce('id.resp_h', dest_ip, dest),
        indicator = coalesce('seen.indicator', indicator, threat_key, "unknown"),
        ind_type  = coalesce('seen.indicator_type', indicator_type, "unknown"),
        ts_epoch  = coalesce(strptime(ts, "%Y-%m-%dT%H:%M:%S.%6NZ"), _time)
 | where (cidrmatch("10.0.1.0/24", orig_ip) OR cidrmatch("10.0.2.0/24", orig_ip))
+  AND NOT indicator IN ("10.0.0.13", "exfil.evil-lab.test")
 | stats count as hit_count,
         values(indicator) as indicators,
         values(ind_type) as indicator_types,
