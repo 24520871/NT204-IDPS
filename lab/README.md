@@ -1,11 +1,11 @@
-# Lab – hướng dẫn dựng 5 VM (thủ công)
+# Lab – hướng dẫn dựng 6 VM (thủ công)
 
 Xem bảng cấu hình ở [docs/architecture.md](../docs/architecture.md).
 
 ## Thứ tự
 1. Tạo 4 VirtualBox Internal Network: `ext-net`, `dmz-net`, `lan-net`, `mgmt-net`.
 2. VM2 (firewall + Zeek): 4 NIC; NIC LAN bật Promiscuous Mode = Allow All.
-3. VM4, VM3, VM1, VM5.
+3. VM4, VM3, VM1, VM5, VM6.
 4. chrony: VM2 là nguồn thời gian cho các VM còn lại.
 5. Kiểm thử ma trận luồng và intra-LAN visibility (xem BUILD_PLAN S1).
 
@@ -22,7 +22,6 @@ sudo bash lab/vm2-firewall-zeek/apply.sh   # VM2: nftables, Zeek, forwarder, Blo
 sudo bash lab/vm5-splunk/deploy_app.sh     # VM5: build + deploy Splunk app
 ```
 VM1, VM3, VM4, VM6 chạy script `attacks/` và `traffic/` trực tiếp từ bản clone.
-Các script hiện là khung (TODO) và được hoàn thiện ở S1–S2.
 
 VM trong Internal Network không ra Internet: dùng NIC NAT tạm hoặc `scp`/shared folder để đưa repo/gói vào, rồi gỡ NIC NAT.
 
