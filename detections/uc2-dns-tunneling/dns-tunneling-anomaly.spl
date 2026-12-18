@@ -32,6 +32,6 @@
 | eval txt_null_ratio=round(txt_null_queries / total_queries, 2), avg_sub_len=round(avg_sub_len, 1), avg_entropy=round(avg_entropy, 3), max_entropy=round(max_entropy, 3)
 | lookup baseline_hosts.csv src_ip OUTPUT p99_dns_sub_len, p99_dns_entropy
 | eval thresh_len=coalesce(tonumber(p99_dns_sub_len), 60), thresh_ent=coalesce(tonumber(p99_dns_entropy), 4.0)
-| where (unique_subdomains >= 15 AND (avg_entropy > thresh_ent OR max_sub_len > thresh_len)) OR (unique_subdomains >= 10 AND txt_null_ratio >= 0.5 AND avg_sub_len >= 30) OR (max_entropy >= 4.2 AND unique_subdomains >= 10)
+| where (unique_subdomains >= 15 AND (avg_entropy > thresh_ent OR max_sub_len > thresh_len)) OR (unique_subdomains >= 10 AND txt_null_ratio >= 0.5 AND avg_sub_len >= 30) OR (avg_entropy >= 4.0 AND unique_subdomains >= 10)
 | eval evidence="DNS tunneling detected: root=" . root_domain . ", unique_sub=" . unique_subdomains . ", max_len=" . max_sub_len . " (p99=" . thresh_len . "), avg_entropy=" . avg_entropy . ", max_entropy=" . max_entropy . " (p99=" . thresh_ent . "), txt_null_ratio=" . txt_null_ratio
 | table src_ip, dest_ip, first_seen, last_seen, evidence

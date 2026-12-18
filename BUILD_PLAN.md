@@ -242,3 +242,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-12-16 | S4, S7 | Sửa UC1 (bỏ broadcast), UC3 (cột lookup, đích mới), UC4 (khoảng cách trung vị; IOC đọc `zeek_all`); thêm `detected_at`; viết lại SPL đối chiếu theo khoảng giao nhau. Chưa chạy trên Splunk, cần deploy và đo lại S7 |
 | 2026-12-16 | S7, S8 | Thêm script evasion, `scripts/run_campaign.sh` chạy S7/S8 theo lịch, hướng dẫn chạy, kịch bản demo, giới hạn theo từng UC; chưa chạy trên lab |
 | 2026-12-18 | S4 | Sửa UC2 và `traffic/baseline_export.spl`: bỏ `mvexpand` trên trường bắt đầu bằng `_`; thêm test. Chưa chạy trên Splunk |
+| 2026-12-18 | S4 | UC2: điều kiện entropy dùng trung bình (≥ 4.0) thay cho giá trị lớn nhất, vì `lab.test` lành tính bị báo nhầm trong mô phỏng; thêm `test_uc2_thresholds.py`. Chưa chạy trên Splunk |

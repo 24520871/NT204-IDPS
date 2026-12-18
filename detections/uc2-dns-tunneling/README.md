@@ -20,7 +20,7 @@ Kẻ tấn công thiết lập kênh C2 hoặc tuồn dữ liệu qua DNS (`dnsc
    - Cảnh báo khi thỏa mãn một trong các điều kiện kết hợp:
      - `unique_subdomains >= 15` và (`avg_entropy > p99` hoặc `max_sub_len > p99`), hoặc
      - `unique_subdomains >= 10`, `txt_null_ratio >= 0.5` (`TXT`/`NULL`/`CNAME`) và `avg_sub_len >= 30`, hoặc
-     - `max_entropy >= 4.2` và `unique_subdomains >= 10`.
+     - `avg_entropy >= 4.0` và `unique_subdomains >= 10`.
 2. **[`dns-direct-egress-spec.spl`](dns-direct-egress-spec.spl)** (`specification`, `risk_score=40`, `severity=medium`, cron `*/5 * * * *`):
    - Phát hiện host nội bộ (`10.0.1.0/24`, `10.0.2.0/24`) trừ resolver `10.0.2.10` gửi truy vấn UDP/TCP 53 trực tiếp ra ngoài mà không đi qua `10.0.2.10`.
 
