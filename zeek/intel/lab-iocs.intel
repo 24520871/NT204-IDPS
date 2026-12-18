@@ -1,6 +1,4 @@
 #fields	indicator	indicator_type	meta.source	meta.desc	meta.do_notice
-10.0.0.12	Intel::ADDR	nt204_lab_ioc	VM1 simulated C2 server IP alias	T
-10.0.0.13	Intel::ADDR	nt204_lab_ioc	VM1 simulated data exfiltration IP alias	T
 c2.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated C2 server domain	T
 beacon.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated C2 beaconing domain	T
 exfil.evil-lab.test	Intel::DOMAIN	nt204_lab_ioc	Simulated data exfiltration domain	T
