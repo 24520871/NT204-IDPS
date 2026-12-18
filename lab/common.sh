@@ -10,6 +10,11 @@ die()  { echo "ERROR: $*" >&2; exit 1; }
 
 require_root() { [[ $EUID -eq 0 ]] || die "Chay bang sudo"; }
 
+# require_tool TEN "goi ia cai" : dung ngay neu thieu tool that (khong fallback)
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || die "Thieu tool '$1'. Cai: ${2:-apt install $1}"
+}
+
 # MODE: all | packages (can Internet, giai doan A) | configure (offline, giai doan B) | ...
 MODE="${MODE:-all}"
 want() { [[ "$MODE" == all || "$MODE" == "$1" ]]; }

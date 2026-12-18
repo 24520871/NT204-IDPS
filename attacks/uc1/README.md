@@ -1,6 +1,6 @@
 # Attack scripts – UC1
 
-Kịch bản kiểm thử kích hoạt các rule `UC1 - DMZ Matrix 3.2 Violation` và `UC1 - Internal Recon and New Baseline Pair` trong `detections/uc1-lateral-movement/`, có ghi `ground_truth`.
+Kịch bản kiểm thử kích hoạt các rule `UC1 - DMZ Matrix 3.2 Violation` và `UC1 - Internal Recon and New Baseline Pair` trong `detections/uc1-lateral-movement/`, có ghi `ground_truth`. **Dùng tool thật** `nmap` (`-sS`, không root thì `-sT`); thiếu `nmap` thì báo lỗi.
 
 ## Cách sử dụng
 

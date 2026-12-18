@@ -37,6 +37,9 @@ listen-address=${VM4_IP}
 bind-interfaces
 no-resolv
 server=${VM1_IP}
+# Zone tunnel UC2: chuyen rieng *.${TUN_DOMAIN} toi iodined/dnscat2 tren VM1 (cong ${TUN_SERVER_PORT}),
+# cac truy van khac van ve INetSim (${VM1_IP}:53). Nho day VM6 tunnel di qua resolver -> Zeek LAN thay.
+server=/${TUN_DOMAIN}/${VM1_IP}#${TUN_SERVER_PORT}
 log-queries
 log-facility=/var/log/dnsmasq.log
 EOF
