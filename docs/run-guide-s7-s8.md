@@ -44,7 +44,7 @@ index=detections earliest=-1h | stats count, values(src_ip) as src by uc, detect
 |---|---|
 | Basic (3 rule) | `zeek_ext` thiếu `conn.log`/`http.log`: sensor ext hoặc định tuyến index hỏng |
 | UC1 (2 rule) | `zeek_dmz` thiếu `conn.log` |
-| `UC2 - DNS Tunneling Anomaly` | `zeek_lan` thiếu `dns.log`: bật promiscuous "Allow All" cho NIC LAN của VM2. Có `dns.log` mà vẫn không ra: chạy rule bằng tay, nghi lệnh `mvexpand _ch` |
+| `UC2 - DNS Tunneling Anomaly` | `zeek_lan` thiếu `dns.log`: bật promiscuous "Allow All" cho NIC LAN của VM2. Có `dns.log` mà vẫn không ra: chạy rule bằng tay, xem bước nào trả về 0 dòng |
 | UC3, UC4 (2 rule) | `index=zeek_all source="*/intel.log"` (cho IOC); chạy rule bằng tay xem lỗi |
 | UC5 | Cần ít nhất 3 giai đoạn của VM3 trong `index=detections` |
 

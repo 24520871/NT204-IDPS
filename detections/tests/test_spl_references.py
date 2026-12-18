@@ -53,6 +53,12 @@ class ReferenceTests(unittest.TestCase):
             for macro in re.findall(r"`(\w+)`", text):
                 self.assertIn(macro, defined, label)
 
+    def test_mvexpand_not_on_internal_field(self):
+        # Splunk: mvexpand khong ap dung cho truong noi bo (ten bat dau bang "_")
+        paths = spl_files() + glob.glob(os.path.join(ROOT, "traffic", "*.spl"))
+        for path in paths:
+            self.assertNotRegex(read(path), r"\bmvexpand\s+_", os.path.relpath(path, ROOT))
+
 
 if __name__ == "__main__":
     unittest.main()

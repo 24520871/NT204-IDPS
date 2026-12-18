@@ -18,15 +18,15 @@
 | rex field=query "^(?<subdomain>.+)\.(?<root_domain>[^.]+\.[^.]+)$"
 | where isnotnull(subdomain) AND len(subdomain) > 0
 | eval sub_len=len(subdomain)
-| eval _qid=src_ip."|".dest_ip."|".query."|"._time
-| eval _ch=split(replace(subdomain, "(.)", "\1|"), "|")
-| mvexpand _ch
-| where _ch!=""
-| eventstats count as _cf by _qid, _ch
-| dedup _qid, _ch
-| eval _p=_cf/sub_len
-| eval _h=-1 * _p * (ln(_p)/ln(2))
-| stats sum(_h) as entropy, first(sub_len) as sub_len, first(subdomain) as subdomain, first(root_domain) as root_domain, first(qtype_name) as qtype_name, first(_time) as q_time by src_ip, dest_ip, _qid
+| eval query_id=src_ip."|".dest_ip."|".query."|"._time
+| eval sub_char=split(replace(subdomain, "(.)", "\1|"), "|")
+| mvexpand sub_char
+| where sub_char!=""
+| eventstats count as char_count by query_id, sub_char
+| dedup query_id, sub_char
+| eval char_prob=char_count/sub_len
+| eval char_entropy=-1 * char_prob * (ln(char_prob)/ln(2))
+| stats sum(char_entropy) as entropy, first(sub_len) as sub_len, first(subdomain) as subdomain, first(root_domain) as root_domain, first(qtype_name) as qtype_name, first(_time) as q_time by src_ip, dest_ip, query_id
 | eval is_txt_null=if(qtype_name IN ("TXT", "NULL", "CNAME", "PRIVATE"), 1, 0)
 | stats count as total_queries, dc(subdomain) as unique_subdomains, max(sub_len) as max_sub_len, avg(sub_len) as avg_sub_len, max(entropy) as max_entropy, avg(entropy) as avg_entropy, sum(is_txt_null) as txt_null_queries, values(qtype_name) as qtypes, min(q_time) as first_seen, max(q_time) as last_seen by src_ip, dest_ip, root_domain
 | eval txt_null_ratio=round(txt_null_queries / total_queries, 2), avg_sub_len=round(avg_sub_len, 1), avg_entropy=round(avg_entropy, 3), max_entropy=round(max_entropy, 3)

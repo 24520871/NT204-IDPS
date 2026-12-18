@@ -21,15 +21,15 @@
 | rex field=query "^(?<subdomain>.+)\.(?<root_domain>[^.]+\.[^.]+)$"
 | where isnotnull(subdomain) AND len(subdomain) > 0
 | eval sub_len=len(subdomain)
-| eval _qid=src_ip."|".query."|"._time
-| eval _ch=split(replace(subdomain, "(.)", "\1|"), "|")
-| mvexpand _ch
-| where _ch!=""
-| eventstats count as _cf by _qid, _ch
-| dedup _qid, _ch
-| eval _p=_cf/sub_len
-| eval _h=-1 * _p * (ln(_p)/ln(2))
-| stats sum(_h) as entropy, first(sub_len) as sub_len by src_ip, _qid
+| eval query_id=src_ip."|".query."|"._time
+| eval sub_char=split(replace(subdomain, "(.)", "\1|"), "|")
+| mvexpand sub_char
+| where sub_char!=""
+| eventstats count as char_count by query_id, sub_char
+| dedup query_id, sub_char
+| eval char_prob=char_count/sub_len
+| eval char_entropy=-1 * char_prob * (ln(char_prob)/ln(2))
+| stats sum(char_entropy) as entropy, first(sub_len) as sub_len by src_ip, query_id
 | stats perc95(sub_len) as p95_dns_sub_len, perc99(sub_len) as p99_dns_sub_len, perc95(entropy) as p95_dns_entropy, perc99(entropy) as p99_dns_entropy, count as dns_samples by src_ip
 | append
     [ search `zeek_conn`

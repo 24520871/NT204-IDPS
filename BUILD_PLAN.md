@@ -241,3 +241,4 @@ Người phụ trách mục "Chung": `.sig`, `.intel`, script benign và backtes
 | 2026-12-02 | S6 | Rule UC5 (tương quan theo host, ≥ 3 giai đoạn / 2 giờ) + lookup `uc5_stage_map`, alert action nhiều hành động cho UC5, script chuỗi `attacks/uc5`, dashboard `overview`; chờ nghiệm thu trên lab |
 | 2026-12-16 | S4, S7 | Sửa UC1 (bỏ broadcast), UC3 (cột lookup, đích mới), UC4 (khoảng cách trung vị; IOC đọc `zeek_all`); thêm `detected_at`; viết lại SPL đối chiếu theo khoảng giao nhau. Chưa chạy trên Splunk, cần deploy và đo lại S7 |
 | 2026-12-16 | S7, S8 | Thêm script evasion, `scripts/run_campaign.sh` chạy S7/S8 theo lịch, hướng dẫn chạy, kịch bản demo, giới hạn theo từng UC; chưa chạy trên lab |
+| 2026-12-18 | S4 | Sửa UC2 và `traffic/baseline_export.spl`: bỏ `mvexpand` trên trường bắt đầu bằng `_`; thêm test. Chưa chạy trên Splunk |
