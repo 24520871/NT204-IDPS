@@ -9,7 +9,25 @@
 - Splunk trial 60 ngày / 500 MB/ngày; bản Free không chạy alert/scheduled search.
 - Lab cô lập, không có traffic Internet thật.
 
-> Bổ sung các giới hạn phát hiện từng use case sau khi tuning (S8).
+## Giới hạn phát hiện theo từng use case
+
+Suy ra từ logic và ngưỡng của rule; số liệu thực tế lấy từ các dòng `evasion_*` sau khi chạy S8.
+
+| Nhóm | Bị né khi | Dễ báo nhầm khi |
+|---|---|---|
+| Basic | Quét dưới 15 cổng trong 5 phút; đổi nhiều IP nguồn. IP vừa bị chặn được bỏ qua 30 phút | Người dùng gõ sai mật khẩu nhiều lần |
+| Signature web | Viết biến đổi payload (xuống dòng, `w\hoami`, `UNION/**/SELECT`, `....//`); HTTPS | Tham số hợp lệ như `;id=` |
+| UC1 | Chỉ dùng cặp máy/cổng có sẵn trong `baseline_pairs.csv` | Dịch vụ nội bộ mới chưa thêm vào baseline (chỉ 1 kết nối là báo) |
+| UC2 | Dưới 10 subdomain trong 15 phút; nhãn ngắn, entropy thấp | CDN/cloud sinh nhiều tên dài ngẫu nhiên |
+| UC3 | Dưới 10 MB trong 15 phút cho mỗi đích; chia ra nhiều đích | Upload lớn hợp lệ ra ngoài: hiện mọi đích ngoài đều bị coi là mới |
+| UC4 | Chu kỳ lệch trên khoảng 35%, dài hơn 10 phút, hoặc C2 ngoài danh sách IOC | Phần mềm tự kiểm tra cập nhật đều đặn tới máy khác `10.0.0.11` |
+| UC5 | Chuỗi kéo dài quá 2 giờ hoặc chuyển qua host khác; một giai đoạn bị rule con bỏ sót | Báo lặp mỗi 5 phút khi chuỗi còn trong cửa sổ |
+
+## Giới hạn của phần đánh giá
+
+- Tấn công do script sinh trong lab, nhóm vừa viết rule vừa viết tấn công: recall trên lab không đại diện cho thực tế.
+- Kịch bản backup lành tính (FP2) là 8 MB nội bộ, bị rule UC3 loại sẵn, nên chưa kiểm tra được báo nhầm với upload lớn ra ngoài.
+- Chưa đo lượng traffic lọt trước khi chặn, và thời gian từ lúc duyệt tới lúc rule có hiệu lực của UC1–UC5.
 
 ## Giới hạn của prevention & response (S5)
 

@@ -33,6 +33,8 @@ Mỗi cảnh báo có khoảng luồng `[first_seen, last_seen]` và thời đi�
 * **FPR:** `FP_neg / N_neg`, mẫu âm là cửa sổ 15 phút/host có traffic và không giao với episode nào của host đó, gồm cả lúc chạy kịch bản FP.
 * **Độ trễ đoạn 1:** `detected_at - start_time`.
 
+Episode `evasion_<uc>` được đối chiếu với rule của `<uc>` và thống kê thành dòng riêng.
+
 Các dòng cùng `episode_id` (UC5 ghi mỗi giai đoạn một dòng) được gộp thành một episode.
 
 ## 4. Khoảng cách giữa các lần chạy
@@ -41,9 +43,11 @@ Hai lần chạy gần nhau hơn cửa sổ của rule sẽ nằm chung một c�
 
 | UC | Cửa sổ rule | Khoảng cách tối thiểu |
 |---|---|---|
-| Basic | 5 phút | 10 phút (và gỡ lệnh chặn 30 phút của lần trước) |
+| Basic | 5 phút | 10 phút, **và tắt Block Agent khi đo** (rule bỏ qua IP vừa bị chặn trong 30 phút, kể cả khi đã gỡ khỏi nftables) |
 | UC1, UC2, UC3 | 15 phút | 20 phút |
 | UC4 | 30 phút | 35 phút |
 | UC5 | 2 giờ | 2 giờ 10 phút |
+
+`scripts/run_campaign.sh` chạy sẵn theo các khoảng cách này.
 
 UC5 phải dùng chung một `--episode` cho cả VM1 và VM3, nếu không một lần chạy bị tính thành hai episode.

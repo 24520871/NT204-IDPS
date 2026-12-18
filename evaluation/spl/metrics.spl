@@ -6,8 +6,8 @@
       fp_incidents = gộp theo (rule, nguồn, đích, 15 phút); precision dùng số này
    ===================================================================== */
 `idps_gt_episodes`
-| join type=left max=0 uc
-    [ search `idps_alerts` | fields - k ]
+| join type=left max=0 rule_uc
+    [ search `idps_alerts` | rename uc as rule_uc | fields - k ]
 | eval hit=if(like(gt_hosts, "%|".a_src."|%") AND like(detection_name, gt_rule)
       AND a_start<=gt_end+30 AND a_end>=gt_start-30
       AND det_at>=gt_start AND det_at<=gt_end+600, 1, 0)
