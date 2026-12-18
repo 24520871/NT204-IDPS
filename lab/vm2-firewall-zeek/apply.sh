@@ -7,7 +7,7 @@ set -a; load_env; set +a
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 log "[nftables]"
-VARS='${VM2_IF_EXT} ${VM2_IF_DMZ} ${VM2_IF_LAN} ${VM2_IF_MGMT} ${VM3_IP} ${VM4_IP} ${VM5_IP} ${VM1_UPDATE_IP} ${BLOCK_AGENT_PORT}'
+VARS='${VM2_IF_EXT} ${VM2_IF_DMZ} ${VM2_IF_LAN} ${VM2_IF_MGMT} ${VM1_IP} ${VM3_IP} ${VM4_IP} ${VM5_IP} ${VM1_UPDATE_IP} ${BLOCK_AGENT_PORT} ${TUN_SERVER_PORT}'
 command -v envsubst >/dev/null || die "Thieu envsubst (apt install gettext-base)"
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT

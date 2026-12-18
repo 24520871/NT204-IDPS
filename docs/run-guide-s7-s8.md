@@ -14,6 +14,8 @@ Lịch dưới đây bắt đầu 08:00 giờ Việt Nam. `--start` của script
 
 1. Snapshot các VM. Trên cả 6 VM: lấy đúng nhánh/commit chứa bản sửa.
 2. VM2: `sudo bash lab/vm2-firewall-zeek/apply.sh`. VM5: `sudo bash lab/vm5-splunk/deploy_app.sh`.
+   - **Tool tấn công thật** (script không có fallback mô phỏng): VM1 cần `nmap`, `hydra`, `iodine` (tùy chọn `nikto`); VM3/VM6 cần `nmap`, `hydra`, `iodine`. Cài: `sudo apt install nmap hydra iodine nikto`.
+   - **UC2 tunnel** cần server: `sudo bash lab/vm1-kali/install.sh configure` (iodined trên VM1) và `sudo bash lab/vm4-lan/install.sh configure` (dnsmasq forward zone). Chạy UC2 **bằng `sudo`** (iodine cần tạo tun interface).
 3. VM2, sau `apply.sh`: **tắt Block Agent trong lúc đo phát hiện**.
    ```bash
    sudo systemctl stop block-agent

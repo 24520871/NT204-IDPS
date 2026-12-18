@@ -34,6 +34,8 @@ table inet idps {
     iifname "${VM2_IF_DMZ}" oifname "${VM2_IF_EXT}" ip saddr ${VM3_IP} ip daddr ${VM1_UPDATE_IP} tcp dport { 80, 443 } accept
     # Resolver noi bo -> ext: UDP/TCP 53
     iifname "${VM2_IF_LAN}" oifname "${VM2_IF_EXT}" ip saddr ${VM4_IP} meta l4proto { tcp, udp } th dport 53 accept
+    # Resolver -> ext: cong tunnel UC2 (dnsmasq forward zone tunnel toi iodined tren VM1)
+    iifname "${VM2_IF_LAN}" oifname "${VM2_IF_EXT}" ip saddr ${VM4_IP} ip daddr ${VM1_IP} meta l4proto { tcp, udp } th dport ${TUN_SERVER_PORT} accept
     # LAN -> ext: TCP 80/443
     iifname "${VM2_IF_LAN}" oifname "${VM2_IF_EXT}" tcp dport { 80, 443 } accept
 
