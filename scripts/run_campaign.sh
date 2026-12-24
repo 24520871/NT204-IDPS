@@ -47,7 +47,7 @@ job() { JOBS+=("$1|$2|$3"); }
 round_s7() {  # $1 = phut bat dau vong
   job "$1"          vm1 "bash attacks/basic/run_port_scan.sh"
   job "$(($1 + 2))" vm1 "bash attacks/basic/run_http_bruteforce.sh"
-  job "$(($1 + 4))" vm1 "bash attacks/basic/run_ssh_bruteforce.sh"
+  job "$(($1 + 4))" vm6 "bash attacks/basic/run_ssh_bruteforce.sh --target ${VM4_IP:-10.0.2.10} --src ${VM6_IP:-10.0.2.21}"
   job "$1"          vm3 "bash attacks/uc1/run_uc1_lateral.sh --mode dmz"
   job "$1"          vm6 "bash attacks/uc2/run_uc2_dnstunnel.sh"
   job "$(($1 + 2))" vm6 "python3 attacks/uc3/run_exfil.py --dest-ip $VM1_EXFIL_IP --src-host $VM6_IP"

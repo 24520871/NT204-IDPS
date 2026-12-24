@@ -1,0 +1,16 @@
+uc,action,status,decided,"avg_seg2_sec","p50_seg2_sec","max_seg2_sec"
+uc1,"isolate_host",executed,1,856,856,856
+uc1,"isolate_host",failed,2,"889.5",890,1322
+uc1,"isolate_host",rejected,6,"805285.6666666666",984701,1417606
+uc2,"block_dst",executed,1,257,257,257
+uc2,"block_dst",failed,1,1508,1508,1508
+uc2,"block_dst",rejected,8,"159380.75",156674,324707
+uc3,"block_egress",executed,2,"540.5",541,853
+uc3,"block_egress",failed,1,1633,1633,1633
+uc3,"block_egress",rejected,3,556967,259894,1410706
+uc4,"block_dst",executed,1,554,554,554
+uc4,"block_dst",failed,1,1321,1321,1321
+uc4,"block_dst",rejected,2,705553,705553,1411007
+uc5,"block_dst",rejected,5,"241081.8",8418,898873
+uc5,"block_src",rejected,6,"402372.1666666667",48663,1410406
+uc5,"isolate_host",rejected,3,"3441.3333333333335",1802,8419
