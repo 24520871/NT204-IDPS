@@ -48,8 +48,10 @@ case "$MODE" in
     require_tool iodine "apt install iodine"
     # -r: ep di qua resolver dequy VM4 (khong tu doan duong); -P: mat khau khop iodined tren VM1.
     # Can root de tao interface dns0; timeout de dung sau DURATION du bat tay thanh cong hay khong.
-    [[ $EUID -eq 0 ]] || log "CANH BAO: iodine can root de tao tun interface; co the that bai neu khong sudo"
-    timeout "$DURATION" iodine -f -P "$TUN_PASSWORD" -r "$VM4_RESOLVER_IP" "$TUN_DOMAIN" || true
+    if [[ $EUID -eq 0 ]]; then
+      timeout "$DURATION" iodine -f -P "$TUN_PASSWORD" -r "$VM4_RESOLVER_IP" "$TUN_DOMAIN" || true
+    else
+      timeout -k 5 "$DURATION" sudo -n iodine -f -P "$TUN_PASSWORD" -r "$VM4_RESOLVER_IP" "$TUN_DOMAIN" || true
     ;;
   dnscat2)
     # Kali: binary co the ten `dnscat2` hoac `dnscat`
